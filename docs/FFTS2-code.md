@@ -1,0 +1,411 @@
+# FFTS2 code map (FFTS2-code.md)
+
+Generated from the real source at the end of build step 1 (v2.0.0). Purpose: a chat can use these names and signatures without the files being pasted. If a change needs the body of a file, ask for that exact file. Regenerate this file at the end of every step.
+
+Stack: Vite 6, TypeScript (strict, noUnusedLocals), Tailwind CSS v4 (via `@tailwindcss/vite`), `lucide` (vanilla), `@fontsource/open-sans`. No framework: DOM is built with the `h()` helper.
+
+## 1. File tree
+
+```
+src/  main.ts
+src/config/  audio.ts, economy.ts, encounter.ts, hotspot.ts, paths.ts, ui.ts
+src/core/  audio.ts, bus.ts, content.ts, define.ts, game.ts, layers.ts, notifications.ts, numberFormat.ts, save.ts, state.ts
+src/data/achievements/  (6 files, one entry each): first-tickle, foot-fanatic, owned-everything, six-seven, tickle-legend, warming-up
+src/data/events/  (1 files, one entry each): defeat-noyah
+src/data/helpers/  (5 files, one entry each): cardboard-facty, glove-crew, helper-hands, mothership-crew, roomba-pal
+src/data/items/  (19 files, one entry each): angry-roomba, ashley-bat, ashwagandha, autoclicker-usb, boop, brush, deaths-scythe, feather, grass, judge-paw, lightbulb, mothership-beam, none, purification, red-rose, six-seven, spaghetti-fork, yohan-scarf, zacharie-mask
+src/data/upgrades/  (1 files, one entry each): click-modifier
+src/debug/  debug.ts
+src/ui/  dom.ts, hud.ts, notFound.ts, phone.ts, shop.ts, stage.ts, start.ts, toasts.ts
+src/style.css, index.html, vite.config.ts, vercel.json, tsconfig.json, package.json
+```
+
+## 2. Boot order (src/main.ts)
+
+1. `isAllowedPath(location.pathname)` false: `showNotFound()` and stop.
+2. `layers.consumeRefreshFlags()` (logs a mid-layer refresh), `loadSave()`.
+3. Build the page: `mountHud`, stage panel + `mountStage`, `mountShop`, `mountToasts`, `mountPhone`, and `mountDebug` when the URL has `?debug`.
+4. `bus.on('change', checkAchievements)`, `changed()`.
+5. `await showStart()` (start card). Then `audio.unlock()`, `audio.playMusic('idle')`, `startAutosave()`, `startTicker()`.
+
+## 3. Game state (src/core/state.ts)
+
+`state` is `export let` and is replaced by `setState()` (load, import, reset). Import it as `import { state }` and read `state.x` at use time. Never copy it into a variable that outlives a reset.
+
+```ts
+export interface GameState {
+  version: number
+  act: 1 | 2 | 3
+  baseView: 'clicker' | 'hub'
+  clicks: number
+  lifetime: number
+  taps: number
+  itemsOwned: string[]
+  equipped: string
+  modLevel: number
+  helpers: string[]
+  events: Record<string, EventStatus>
+  flags: Record<string, boolean>
+  bond: { won: string[]; lost: number }
+  gallery: string[]
+  endings: string[]
+  achievements: string[]
+  stats: {
+    attempts: number
+    wins: number
+    bestTimes: Record<string, number>
+    wrongAttacks: number
+    bestCps: number
+    perfectPhases: number
+  }
+  settings: { master: number; music: number; sfx: number; trail: boolean; numbers: boolean }
+}
+```
+
+Helpers in state.ts: `freshState()`, `setState(s)`, `changed()` (batches one `change` event per animation frame), `addClicks(n)` (adds to `clicks` and `lifetime`, clamps at 1e100), `spend(n): boolean`. `SAVE_VERSION = 1`.
+
+## 4. Data file shapes (src/core/define.ts)
+
+```ts
+import type { GameState } from './state'
+
+export type Tier = 'early' | 'grind' | 'post'
+
+export interface ItemDef {
+  id: string
+  order: number
+  name: string
+  power: number
+  price: number
+  tier: Tier
+  act_req?: number // missing = unlockable from Act 1
+  img?: string
+  desc?: string
+}
+
+export interface HelperDef {
+  id: string
+  order: number
+  name: string
+  share: number // share of the equipped tool's click power, per second
+  price: number
+  act_req?: number
+  img?: string
+  desc?: string
+}
+
+export interface UpgradeDef {
+  id: string
+  order: number
+  name: string
+  desc: string
+}
+
+export interface AchievementDef {
+  id: string
+  order: number
+  name: string
+  desc: string
+  check: (s: GameState) => boolean
+}
+
+export type EventStatus = 'hidden' | 'new' | 'available' | 'done'
+
+export interface EventDef {
+  id: string
+  order: number
+  name: string
+  desc: string
+  initial: EventStatus
+}
+
+export const defineItem = (d: ItemDef) => d
+export const defineHelper = (d: HelperDef) => d
+export const defineUpgrade = (d: UpgradeDef) => d
+export const defineAchievement = (d: AchievementDef) => d
+export const defineEvent = (d: EventDef) => d
+```
+
+Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`, `helpers`, `upgrades`, `achievements`, `events`, sorted by `order`) with helpers `itemById`, `helperById`, `modifierUpgrade`. `export default defineX({...})` in each file.
+
+## 5. Exported API
+
+### Core (src/core)
+
+**src/core/audio.ts**
+- `audio` object: `unlock()`, `playSfx(key: keyof typeof audioCfg.sfx)`, `playMusic(key: keyof typeof audioCfg.music)`, `refreshVolume()`
+
+**src/core/bus.ts**
+- `bus` object: `on(name: string, fn: Fn)`, `emit(name: string, data?: unknown)`
+
+**src/core/content.ts**
+- `const items: ItemDef[]` (auto-loaded from ../data/items/*.ts, sorted by order)
+- `const helpers: HelperDef[]` (auto-loaded from ../data/helpers/*.ts, sorted by order)
+- `const upgrades: UpgradeDef[]` (auto-loaded from ../data/upgrades/*.ts, sorted by order)
+- `const achievements: AchievementDef[]` (auto-loaded from ../data/achievements/*.ts, sorted by order)
+- `const events: EventDef[]` (auto-loaded from ../data/events/*.ts, sorted by order)
+- `const itemById = (id: string) => items.find((i) => i.id === id)`
+- `const helperById = (id: string) => helpers.find((h) => h.id === id)`
+- `const modifierUpgrade = upgrades.find((u) => u.id === 'click-modifier')`
+
+**src/core/define.ts**
+- `type Tier = 'early' | 'grind' | 'post'`
+- `interface ItemDef`
+- `interface HelperDef`
+- `interface UpgradeDef`
+- `interface AchievementDef`
+- `type EventStatus = 'hidden' | 'new' | 'available' | 'done'`
+- `interface EventDef`
+- `const defineItem = (d: ItemDef) => d`
+- `const defineHelper = (d: HelperDef) => d`
+- `const defineUpgrade = (d: UpgradeDef) => d`
+- `const defineAchievement = (d: AchievementDef) => d`
+- `const defineEvent = (d: EventDef) => d`
+
+**src/core/game.ts**
+- `const modifierMult = () => 1 + modLevel * bonusPerLevel`
+- `const toolPower = () => itemById(state.equipped)?.power ?? 1`
+- `const clickValue = () => toolPower() * modifierMult()`
+- `const perSecond = () => sum(owned helper share) * clickValue()`
+- `const scaled = (price: number) => Math.ceil(price * economy.priceScale)`
+- `const itemPrice = (id: string) => scaled(itemById(id)?.price ?? 0)`
+- `const helperPrice = (id: string) => scaled(helperById(id)?.price ?? 0)`
+- `const modifierPrice = () => ceil(basePrice * growth ^ modLevel)`
+- `const actOk = (actReq?: number) => state.act >= (actReq ?? 1)`
+- `function buyItem(id: string): boolean`
+- `function equipItem(id: string)`
+- `function buyHelper(id: string): boolean`
+- `function buyModifier(): boolean`
+- `const encounterInfo = () => ({ taps, chance })`
+- `function encounterActive(): boolean`
+- `function resetEncounter()`
+- `function tap(): number`
+- `function startTicker()`
+- `function checkAchievements()`
+- `const totalBuyableTools = () => items.filter((i) => i.id !== 'none').length`
+- `const totalHelpers = () => helpers.length`
+
+**src/core/layers.ts**
+- `layers` object: `isBase(): boolean`, `push(name: string)`, `pop()`, `setBossLive(on: boolean)`, `setVnLive(on: boolean)`, `consumeRefreshFlags(): {boss: boolean, vn: boolean}`
+
+**src/core/notifications.ts**
+- `interface Notice`
+- `function notify(n: Notice)`
+- `const unreadCount = () => unread`
+- `function clearUnread()`
+
+**src/core/numberFormat.ts**
+- `function fmt(n: number): string`
+- `function clamp(n: number): number`
+- `function fmtRate(n: number): string`
+
+**src/core/save.ts**
+- `const SAVE_KEY = 'ffts2-save'`
+- `function hasSave(): boolean`
+- `function loadSave(): boolean`
+- `function writeSave()`
+- `function resetSave()`
+- `function exportSave(): string`
+- `function importSave(text: string): boolean`
+- `function startAutosave()`
+
+**src/core/state.ts**
+- `const SAVE_VERSION = 1`
+- `function freshState(): GameState`
+- `let state: GameState = freshState()`
+- `function setState(s: GameState)`
+- `function changed()`
+- `function addClicks(amount: number)`
+- `function spend(amount: number): boolean`
+
+### UI (src/ui)
+
+**src/ui/dom.ts**
+- `function h(tag, props = {}, ...kids)`: element builder. Props: `class`, `text`, `on<event>` handlers, anything else becomes an attribute. Kids are Nodes or strings (null/false skipped).
+- `function icon(node: IconNode, size = 18): SVGElement`
+- `function gameImg(src: string | undefined, label: string, cls = ''): HTMLElement`
+- `const clear = (el: HTMLElement) => el.replaceChildren()`
+
+**src/ui/hud.ts**
+- `function mountHud(parent: HTMLElement)`
+
+**src/ui/notFound.ts**
+- `function showNotFound()`
+
+**src/ui/phone.ts**
+- `function mountPhone()`
+
+**src/ui/shop.ts**
+- `function mountShop(parent: HTMLElement)`
+
+**src/ui/stage.ts**
+- `function mountStage(parent: HTMLElement)`
+
+**src/ui/start.ts**
+- `function showStart(): Promise<void>`
+
+**src/ui/toasts.ts**
+- `function mountToasts()`
+
+### Debug (src/debug)
+
+**src/debug/debug.ts**
+- `function mountDebug()`
+
+## 6. Event bus (src/core/bus.ts)
+
+`bus.on(name, fn)` returns an unsubscribe function, `bus.emit(name, data?)`.
+
+- `bought`: used in core/game.ts
+- `change`: used in core/save.ts, core/state.ts, debug/debug.ts, main.ts, ui/hud.ts, ui/phone.ts, ui/shop.ts
+- `encounter`: used in core/game.ts, debug/debug.ts
+- `layers`: used in core/layers.ts, core/notifications.ts
+- `notice`: used in core/notifications.ts, ui/toasts.ts
+- `unread`: used in core/notifications.ts, ui/phone.ts
+
+Payloads: `notice` carries a `Notice` (`kind: 'toast' | 'big'`, `title`, `text?`). `encounter` has none and currently only logs. `bought` has none.
+
+## 7. Config files (all values are current)
+
+**src/config/audio.ts**
+```ts
+// Audio files. All optional: a missing file is silently skipped.
+export const audioCfg = {
+  music: {
+    idle: '/sounds/idle.mp3',
+  },
+  sfx: {
+    click: '/sounds/click.wav',
+    buy: '/sounds/done.mp3',
+    beep: '/sounds/beep.wav',
+    wrong: '/sounds/wrong.mp3',
+  },
+  defaultVolume: { master: 0.8, music: 0.6, sfx: 0.8 },
+}
+```
+
+**src/config/economy.ts**
+```ts
+// Economy numbers. Everything here is tunable.
+export const economy = {
+  // Global price multiplier for tools and helpers. 1 = prices exactly as written in the data files.
+  priceScale: 1,
+
+  // Click modifier upgrade: +1.25% of your click per level.
+  modifier: {
+    bonusPerLevel: 0.0125,
+    basePrice: 300,
+    growth: 1.18,
+  },
+
+  // Passive income is processed in ticks. One tick never counts more than maxTickSeconds,
+  // so a sleeping laptop cannot grant hours of income at once.
+  tickMs: 100,
+  maxTickSeconds: 300,
+
+  // Hard ceiling for clicks and lifetime. Shown as "MAX".
+  maxValue: 1e100,
+
+  // Story goal (used from a later build step).
+  goalClicks: 67000,
+}
+```
+
+**src/config/encounter.ts**
+```ts
+// Random encounter chance, carried over from v1. Values are percent.
+// Slow dread alternative: start 0.2, step 0.1, cap 5, pity 200.
+export const encounter = {
+  start: 1,
+  step: 0.25,
+  cap: 10,
+  pityTaps: 120,
+}
+```
+
+**src/config/hotspot.ts**
+```ts
+// Clickable feet area. Edit by hand.
+// Values are percent of the Facty stage: left/top are the top-left corner,
+// width and height are the size. v1 values carried over (left 31, top 50, width 95).
+export const hotspot = {
+  left: 31,
+  top: 50,
+  width: 95,
+  height: 30,
+}
+```
+
+**src/config/paths.ts**
+```ts
+// Only these paths load the game. Case is ignored, a trailing slash is ignored,
+// and the encoded form (%3B) is decoded first.
+export const allowedPaths = ['/', '/index.html', '/ForMaau;lgbtq.com']
+
+export function normalizePath(path: string): string {
+  let p = path
+  try {
+    p = decodeURIComponent(p)
+  } catch {
+    /* keep raw path */
+  }
+  p = p.toLowerCase()
+  if (p.length > 1 && p.endsWith('/')) p = p.slice(0, -1)
+  return p
+}
+
+export function isAllowedPath(path: string): boolean {
+  const n = normalizePath(path)
+  return allowedPaths.some((a) => normalizePath(a) === n)
+}
+```
+
+**src/config/ui.ts**
+```ts
+// UI text and asset paths for the clicker.
+export const ui = {
+  title: 'Facty Feet Tickling Simulator',
+  version: 'v2.0.0 (build step 1)',
+  blurb: 'Tickle Facty. Buy tools. Hire helpers. See what happens.',
+  images: {
+    facty: '/images/characters/facty-neutral.png',
+    feet: '/images/feet.png',
+    clickBg: '/images/backgrounds/click.png',
+  },
+  trail: {
+    maxNodes: 30,
+    rotationRange: 80, // degrees, random between -80 and 80
+    fadeMs: 700,
+  },
+  toastMs: 3500,
+  maxToasts: 3,
+}
+```
+
+## 8. Behavior notes (things that are easy to break)
+
+- Money: `clickValue() = toolPower() * modifierMult()`. `perSecond()` = sum of owned helper shares x `clickValue()`. Price helpers `itemPrice`, `helperPrice`, `modifierPrice` apply `priceScale` (`scaled()` uses `Math.ceil`).
+- `buyItem` equips the new tool. `actOk(act_req)` compares with `state.act`. Shop shows owned entries plus the next 2 not owned.
+- Taps use `pointerdown` on `.hotspot`. Keyboard activation arrives as `click` with `detail === 0`.
+- The shop only rebuilds rows when its signature (tab, owned, equipped, helpers, modLevel, act) changes. Other updates only call each row's `refresh()`, so buttons are not replaced under a click.
+- Autosave starts only after the start card is dismissed (debounced 3 s, plus `visibilitychange` and `beforeunload`). `loadSave` merges over `freshState()` and runs `migrations[version]` steps.
+- Notifications: `notify()` always increments the unread badge and queues; the queue only flushes while `layers.isBase()` is true, and flushes again on the `layers` event. Layers: `push(name)` / `pop()`; `setBossLive` / `setVnLive` write the refresh flags.
+- Achievements are checked on every `change`; an award calls `notify` and `changed()`.
+- Encounter: `encounterActive()` needs the lightbulb owned, base view clicker, no `flags.noyahBeaten`, no `flags.actTwoReached`. Counter is in memory only. `resetEncounter()` exists for the loss case.
+- Audio: every file is optional; `audio.unlock()` must run from a user tap before sound plays.
+- Images: `gameImg(src, label, cls)` shows a CSS placeholder until the file loads and keeps it if the file is missing. Never create image files.
+- Number display: `fmt` (whole below 1,000, then 3 significant digits, suffixes to `av`, `MAX` at 1e100), `fmtRate` (small decimals for per-click and per-second).
+
+## 9. How to add things
+
+- **Tool:** add `src/data/items/<id>.ts` with `defineItem({ id, order, name, power, price, tier, img, desc })`. Optional `act_req`.
+- **Helper:** `src/data/helpers/<id>.ts` with `defineHelper({ id, order, name, share, price, img, desc })`.
+- **Achievement:** `src/data/achievements/<id>.ts` with `defineAchievement({ id, order, name, desc, check: (s) => boolean })`.
+- **Event:** `src/data/events/<id>.ts` with `defineEvent({ id, order, name, desc, initial })`. Statuses: hidden, new, available, done. The Events tab hides `hidden`.
+- **Layer:** use `layers.push('name')` on enter and `layers.pop()` on exit, and set the matching refresh flag for boss and VN.
+- **Phone tab:** add to `tabDefs` in `src/ui/phone.ts`, and a render function used by `render()`. Gallery and Act are stub tabs there (`stub: true`).
+- **Save field:** add to `GameState` and `freshState()` in `state.ts`; `merge()` in `save.ts` fills old saves from `freshState()`. Bump `SAVE_VERSION` and add a `migrations` step only when old data must change shape.
+
+## 10. CSS and look
+
+Variables in `:root` of `src/style.css`: `--ink --muted --paper --bg --line --accent --accent-dark --tint --alert --radius`. Main classes: `.hud .main .panel .stage .hotspot .fx .trail .float-num .shop .tabs .tab .rows .row .btn (.ghost .on .lock .danger .small .big) .fab .badge .phone .toasts .toast .start .nf .dbg`. Flat Frutiger Metro: one accent, no gradients, no emoji.

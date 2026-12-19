@@ -1,0 +1,222 @@
+# FFTS2 working notes (FFTS2-docs.md)
+
+Assets, tuning, deploy, save, style and story hooks in one file. Tables here are generated from the data files at the end of each step.
+
+Contents: Assets, Tuning, Deploy and debug, Save data, Style, Story hooks.
+
+---
+
+## Assets
+
+Every image and sound is optional. A missing file shows a CSS placeholder (images) or stays silent (sounds), so the game always runs.
+Put files in `public/`. Nothing in this project generates images.
+
+### Folder layout
+
+```
+public/
+  images/
+    feet.png                      clickable feet (sits inside the hotspot)
+    characters/facty-neutral.png  Facty on the click stage
+    backgrounds/click.png         optional stage background
+    items/<name>.png              one per tool (table below)
+    helpers/<name>.png            one per helper (table below)
+    minigames/                    later build steps
+  sounds/
+    idle.mp3                      idle music (loops)
+    click.wav  done.mp3  beep.wav  wrong.mp3
+```
+
+Stage paths live in `src/config/ui.ts`, sounds in `src/config/audio.ts`. Each tool and helper has its own `img` line in its data file, so a filename that does not match is a one-line change.
+
+### Tool images (`public/images/items/`)
+
+| Tool | File |
+|---|---|
+| None | `none.png` |
+| Feather | `feather.png` |
+| Brush | `brush.png` |
+| Boop Finger | `boop.png` |
+| Spaghetti Fork | `spaghetti.png` |
+| Lightbulb | `lightbulb.png` |
+| Ashley Bat | `bat.png` |
+| Angry Roomba | `roomba.png` |
+| Yohan's Scarf | `scarf.png` |
+| Judge's Paw | `paw.png` |
+| Macro USB | `usb.png` |
+| Hospital Rose | `rose.png` |
+| Ashwagandha Leaf | `ashwagandha.png` |
+| Zacharie's Mask | `mask.png` |
+| 6-7 Relic | `six-seven.png` |
+| Mothership Ray | `mothership.png` |
+| Death's Scythe | `scythe.png` |
+| Purification Halo | `halo.png` |
+| Touch Grass | `grass.png` |
+
+### Helper images (`public/images/helpers/`)
+
+| Helper | File |
+|---|---|
+| Helper Hands | `helper-hands.png` |
+| Roomba Pal | `roomba-pal.png` |
+| Rubber Glove Crew | `glove-crew.png` |
+| Cardboard Facty | `cardboard-facty.png` |
+| Mothership Crew | `mothership-crew.png` |
+
+### Notes
+
+- The tool trail uses the equipped tool's image. None has no trail.
+- Fonts come from the `@fontsource/open-sans` package, so nothing external is loaded.
+- Browsers only play sound after a tap, so music starts when you press Start or Continue.
+
+---
+
+## Tuning
+
+All numbers are placeholders you can change. One entry per file in `src/data/`, global numbers in `src/config/`.
+
+### Where things are
+
+| What | File |
+|---|---|
+| Tool power, price, tier, act lock | `src/data/items/<tool>.ts` |
+| Helper share, price, act lock | `src/data/helpers/<helper>.ts` |
+| Click modifier numbers, price scale, tick, 67,000 goal, max value | `src/config/economy.ts` |
+| Encounter chance | `src/config/encounter.ts` |
+| Feet hotspot rectangle | `src/config/hotspot.ts` |
+| Toasts, trail, texts, image paths | `src/config/ui.ts` |
+| Volumes and sound files | `src/config/audio.ts` |
+
+### How the numbers work
+
+- Click value = equipped tool power x (1 + modifier level x 1.25%).
+- Helper income per second = each helper's share x click value. Helpers keep earning while the tab is hidden, but nothing is earned while the page is closed. One tick never counts more than 300 seconds.
+- Clicks are stored as decimals and shown rounded down. Prices are checked against the real value.
+- Price shown = data file price x `priceScale` (default 1, so your prices are used exactly).
+- Click modifier price = 300 x 1.18 ^ level.
+- A newly bought tool is equipped right away. Equip any owned tool, including None, from the shop.
+- The shop lists every owned entry plus the next two not owned yet. A locked entry shows its Act.
+
+### Tools
+
+| Tool | Power | Price | Tier | Act lock |
+|---|---|---|---|---|
+| None | 1 | 0 | early | - |
+| Feather | 3 | 25 | early | - |
+| Brush | 7 | 90 | early | - |
+| Boop Finger | 12 | 220 | early | - |
+| Spaghetti Fork | 20 | 550 | early | - |
+| Lightbulb | 35 | 1,200 | early | - |
+| Ashley Bat | 60 | 2,500 | grind | - |
+| Angry Roomba | 105 | 4,800 | grind | - |
+| Yohan's Scarf | 180 | 8,800 | grind | - |
+| Judge's Paw | 300 | 15,000 | grind | - |
+| Macro USB | 480 | 23,000 | grind | - |
+| Hospital Rose | 750 | 32,000 | grind | - |
+| Ashwagandha Leaf | 2,200 | 175,000 | post | - |
+| Zacharie's Mask | 3,800 | 290,000 | post | - |
+| 6-7 Relic | 6,700 | 450,000 | post | - |
+| Mothership Ray | 11,000 | 670,000 | post | - |
+| Death's Scythe | 18,000 | 1,000,000 | post | - |
+| Purification Halo | 30,000 | 1,500,000 | post | - |
+| Touch Grass | 50,000 | 2,500,000 | post | - |
+
+### Helpers and payback
+
+Payback is price / (share x tool power), in minutes, with the tool named in each column.
+
+| Helper | Share | Price | Act lock | Feather (3) | Lightbulb (35) | Yohan's Scarf (180) | Macro USB (480) |
+|---|---|---|---|---|---|---|---|
+| Helper Hands | 5% | 900 | - | 100.0 | 8.6 | 1.7 | 0.6 |
+| Roomba Pal | 5% | 5,000 | - | 555.6 | 47.6 | 9.3 | 3.5 |
+| Rubber Glove Crew | 10% | 20,000 | - | 1111.1 | 95.2 | 18.5 | 6.9 |
+| Cardboard Facty | 15% | 400,000 | 3 | 14814.8 | 1269.8 | 246.9 | 92.6 |
+| Mothership Crew | 20% | 1,500,000 | 3 | 41666.7 | 3571.4 | 694.4 | 260.4 |
+
+### Encounter chance
+
+Starts at 1% on the first tap after owning the Lightbulb, adds 0.25% per tap, caps at 10%, and always fires by tap 120 (pity). Counters reset after a fire and are not saved. In step 1 an encounter only logs a message and shows in the debug panel. A slower variant is noted in `src/config/encounter.ts`.
+
+### Hotspot
+
+`left` and `top` are the top-left corner and `width` and `height` the size, all in percent of the Facty stage. The v1 numbers (left 31, top 50, width 95) are carried over, with a height added. Open the game with `?debug` and press Show hotspot to see the outline.
+
+---
+
+## Deploy and debug
+
+### Local
+
+```
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # type check + production build into dist/
+npm run preview    # serve the build locally
+```
+
+Add `?debug` to the address to show the debug panel (give clicks, set act, show hotspot, force encounter, reset).
+
+### Secret path
+
+The game loads only on `/`, `/index.html` and `/ForMaau;lgbtq.com`. Case and a trailing slash are ignored, and `%3B` works for the semicolon. Any other path shows the 404 card. The list is in `src/config/paths.ts`.
+
+### Vercel
+
+1. Import the repo. Framework preset: Vite. Build command `npm run build`, output `dist`.
+2. `vercel.json` rewrites every path to `index.html`, so the secret path works on a direct visit.
+
+### Domains
+
+- Testing: `ffts-test.alrm.my.id`, but mostly test locally.
+- When v2 is satisfying, switch `factyfeetticklingsimulator.alrm.my.id` to this project. The save key is new (`ffts2-save`), so v1 saves are simply ignored.
+
+---
+
+## Save data
+
+- Key: `ffts2-save` in localStorage, JSON, with a `version` field (currently 1).
+- Autosave: a few seconds after any change, when the page is hidden, and on close. Nothing is written until Start or Continue is pressed.
+- Loading merges the file over a fresh state, so fields added later always exist. Old versions go through `migrations` in `src/core/save.ts`.
+- Settings tab: Export save (JSON file), Import save, Reset save (needs two presses).
+
+### Main fields
+
+`act`, `baseView`, `clicks` (spendable), `lifetime` (earned in total), `taps`, `itemsOwned`, `equipped`, `modLevel`, `helpers`, `events`, `flags`, `bond`, `gallery`, `endings`, `achievements`, `stats`, `settings`.
+
+Fields for later steps (`bond`, `gallery`, `endings`, `stats`, `flags`) already exist but stay empty in step 1.
+
+### Refresh flags
+
+Two small separate keys (`ffts2-boss-live`, `ffts2-vn-live`) detect a refresh in the middle of a boss or story scene. They are read and cleared at boot. Nothing sets them yet.
+
+---
+
+## Style
+
+Flat Frutiger Metro: one accent, thin lines, small corner radius, no gradients, no emoji.
+
+| Name | Hex | Use |
+|---|---|---|
+| Ink | `#14181F` | text, phone header, toasts |
+| Paper | `#FFFFFF` | panels |
+| Background | `#EEF2FA` | page |
+| Line | `#D3DAE8` | borders |
+| Accent | `#3A64FD` | header, buttons, start screen |
+| Alert | `#E5484D` | badge, reset, debug |
+
+- Font: Open Sans (400, 600, 800), bundled locally.
+- Colors are CSS variables at the top of `src/style.css`.
+- Icons come from the `lucide` package. Missing images are CSS placeholders.
+- Reduced motion is respected. Keyboard focus is visible.
+
+---
+
+## Story hooks
+
+Story content (the encounter after the Lightbulb, Noyah, Evil Yohan, dialogue, endings) arrives in later build steps.
+
+Step 1 only has the hooks:
+
+- `src/config/encounter.ts` and `encounterActive()` decide when an encounter fires. For now it logs a message and emits an `encounter` event.
+- `src/data/events/defeat-noyah.ts` exists as a hidden event for the Events tab.
+- `src/core/layers.ts` holds the layer stack that cutscenes and fights will use. Notifications wait while a layer is open.

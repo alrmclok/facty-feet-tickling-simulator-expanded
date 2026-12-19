@@ -1,0 +1,80 @@
+# FFTS2 roadmap (FFTS2-roadmap.md)
+
+Read this first. It says where the project is. Then read FFTS2-code.md (what exists), then the FFTS2-design.md sections for the next step.
+
+## Rules for the chat
+
+1. Design first: ask what needs to be settled, and write no code until the user says "go".
+2. Before editing an existing file, ask the user to paste that exact file. Do not rewrite it from memory.
+3. Deliver a zip of changed files with the `/docs` folder. README.md may be replaced when it changes.
+4. Never generate images, SVG or other costly assets unless explicitly asked. Use CSS placeholders.
+5. At the end of every step: update this roadmap, regenerate FFTS2-code.md from the real source, and update FFTS2-design.md and FFTS2-docs.md if they changed.
+6. If anything in an older message or file conflicts with this roadmap or the design's "Revision 5" section, those win.
+
+## Where we are
+
+Last updated: Dec 19, 2026.
+
+| Step | What | Status |
+|---|---|---|
+| 1 | Core + clicker, new save, phone panel, notifications, start card | Done (v2.0.0) |
+| 2 | Layer manager, cutscene, VN engine, Act 1 story scenes | Next |
+| 3 | Boss engine + Noyah (with the block event) | Not started |
+| 4 | Hub + 4 chapters + bond + reveal | Not started |
+| 5 | Mini-game modules + EvilMaau | Not started |
+| 6 | Gallery, replay, achievements, Act 3 placeholder | Not started |
+| 7 | Polish and tuning | Not started |
+
+## What step 1 delivered
+
+- Start card, 404 card, secret path check (`/`, `/index.html`, `/ForMaau;lgbtq.com`).
+- Tap the feet: tool trail, floating numbers, pop animation, click sound.
+- Shop (Tools, Upgrades, Helpers), passive income, click modifier.
+- Phone panel: Events, Achievements, Settings. Gallery and Act tabs exist but are disabled.
+- Achievements: First Tickle, 6-7, Warming Up, Foot Fanatic, Tickle Legend, Owned Everything.
+- Notification queue (toast, badge), save system (export, import, reset, migrations), debug panel at `?debug`.
+- Verified by type check, production build and a headless browser run (buy, hire, save, reload, 404, secret path).
+
+## Stubs and known gaps
+
+- The encounter only logs to the console and emits the `encounter` bus event. Nothing listens yet. Step 2 and 3 hook the Noyah story here.
+- `layers` is a minimal stack plus the two refresh flags. Nothing sets the flags yet.
+- `defeat-noyah` event exists as `hidden`. The 67,000 goal event does not exist yet.
+- `notify` supports `kind: 'big'` (larger toast) but nothing uses it yet. Story pop-ups (67,000, Act 3) are still to build.
+- Not built: Gallery, Act switch, characters data, `config/vn.ts`, bosses, mini-games, other achievements (Perfect Phase, Beat Noyah, Beat EvilMaau, ending achievements).
+- Hotspot values (left 31, top 50, width 95, height 30) are a guess at what the v1 numbers meant. At these values the box overflows the right side of the stage. Needs a check by the user.
+- Item and helper image filenames were chosen by the chat (see FFTS2-docs.md). The user renames files or edits the `img` line if they differ.
+- No Facty, feet or item images exist yet. Everything shows CSS placeholders.
+
+## Decisions log (all applied in the design file)
+
+- Prices are exactly the data-file numbers. `priceScale` default 1.
+- Clicks are decimals, shown rounded down. Modifier also boosts helper income.
+- Helpers earn by timestamp, no offline earnings, tick capped at 300 s.
+- Number names end at `av`. 1e100 is MAX.
+- Start card on every load unlocks audio. Autosave starts only after it is pressed.
+- A bought tool is equipped right away.
+- Test domain `ffts-test.alrm.my.id`, reuse the real domain after v2 is satisfying. v1 saves are ignored (new key `ffts2-save`).
+- Docs are four md files only.
+
+## Likely points to settle before step 2
+
+These are suggestions from the end of step 1, not decisions.
+
+1. Who writes the first VN scripts (the Noyah intro, the shaded figure scene)? The format is in design section 12. A short draft is enough to test the engine.
+2. Pre-boss VN: is the Noyah transformation intended or an accident? (Still open in the design.)
+3. Character data: which expressions exist for Facty, Maau, Yohan, Noyah and the shaded figure, and their default slots. Filenames follow design section 14.
+4. How the `encounter` event starts the sequence: Maau and Yohan message VN, then shaded figure VN, then Noyah fades in (boss is step 3, so step 2 may end at a placeholder).
+5. Layer API: `layers.push/pop` names, and what runs on refresh (flags `ffts2-vn-live`, `ffts2-boss-live`).
+6. Cutscene (typed text on black) text source and timing.
+7. Whether `config/vn.ts` values (slide 0.4 s, dimming amount, typing speed) need tuning knobs now.
+8. Debug panel additions for step 2 (jump to scene, check all scripts button).
+
+## Open questions from the design (needed in later steps)
+
+- The 4 Act 2 chapters: places, the choice in each, what Facty likes.
+- Boss songs and BPMs.
+- Final helper names and any helper art.
+- What the Act 3 clicker does (default: bosses off, items and upgrades keep working).
+- Noyah image (separate from yohan.png).
+- Per-item `act_req` values (none set so far).
