@@ -18,14 +18,7 @@ export function mountStage(parent: HTMLElement) {
   })
   spot.append(feet)
 
-  const stage = h('div', { class: 'stage' }, gameImg(ui.images.facty, 'Facty', 'stage-facty'), spot, fx)
-
-  // Optional background image: only added if the file exists.
-  const bg = new Image()
-  bg.className = 'stage-bg'
-  bg.alt = ''
-  bg.onload = () => stage.prepend(bg)
-  bg.src = ui.images.clickBg
+  const stage = h('div', { class: 'stage' }, gameImg(ui.images.facty, 'Facty', 'stage-facty'), spot)
 
   function spawn(x: number, y: number, gained: number) {
     while (fx.children.length >= ui.trail.maxNodes) fx.firstElementChild?.remove()
@@ -56,7 +49,7 @@ export function mountStage(parent: HTMLElement) {
     spot.classList.remove('pop')
     void spot.offsetWidth // restart the animation
     spot.classList.add('pop')
-    const r = stage.getBoundingClientRect()
+    const r = parent.getBoundingClientRect()
     spawn(clientX - r.left, clientY - r.top, gained)
   }
 
@@ -71,5 +64,15 @@ export function mountStage(parent: HTMLElement) {
     doTap(r.left + r.width / 2, r.top + r.height / 2)
   })
 
-  parent.append(stage)
+  parent.append(stage, fx)
+}
+
+/** Optional full-screen background image: only added if the file exists. */
+export function mountBackdrop(parent: HTMLElement) {
+  const bg = new Image()
+  bg.className = 'screen-bg'
+  bg.alt = ''
+  bg.draggable = false
+  bg.onload = () => parent.prepend(bg)
+  bg.src = ui.images.clickBg
 }

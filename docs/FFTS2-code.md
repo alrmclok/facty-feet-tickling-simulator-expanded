@@ -1,8 +1,8 @@
 # FFTS2 code map (FFTS2-code.md)
 
-Generated from the real source at the end of build step 1 (v2.0.0). Purpose: a chat can use these names and signatures without the files being pasted. If a change needs the body of a file, ask for that exact file. Regenerate this file at the end of every step.
+Generated from the real source by `tools/gen-code-doc.py` (current: v2.0.0, step 1 plus the Aero UI rework). Purpose: a chat can use these names and signatures without the files being pasted. If a change needs the body of a file, ask for that exact file. Regenerate this file at the end of every step (`python3 tools/gen-code-doc.py` writes `docs/FFTS2-code.md`).
 
-Stack: Vite 6, TypeScript (strict, noUnusedLocals), Tailwind CSS v4 (via `@tailwindcss/vite`), `lucide` (vanilla), `@fontsource/open-sans`. No framework: DOM is built with the `h()` helper.
+Stack: Vite 6, TypeScript (strict, noUnusedLocals), Tailwind CSS v4 (via `@tailwindcss/vite`, mostly unused; the look is hand-written CSS), `lucide` (vanilla), `@fontsource/open-sans`. No framework: DOM is built with the `h()` helper.
 
 ## 1. File tree
 
@@ -16,17 +16,19 @@ src/data/helpers/  (5 files, one entry each): cardboard-facty, glove-crew, helpe
 src/data/items/  (19 files, one entry each): angry-roomba, ashley-bat, ashwagandha, autoclicker-usb, boop, brush, deaths-scythe, feather, grass, judge-paw, lightbulb, mothership-beam, none, purification, red-rose, six-seven, spaghetti-fork, yohan-scarf, zacharie-mask
 src/data/upgrades/  (1 files, one entry each): click-modifier
 src/debug/  debug.ts
-src/ui/  dom.ts, hud.ts, notFound.ts, phone.ts, shop.ts, stage.ts, start.ts, toasts.ts
-src/style.css, index.html, vite.config.ts, vercel.json, tsconfig.json, package.json
+src/ui/  dom.ts, hud.ts, notFound.ts, phone.ts, sheets.ts, shop.ts, stage.ts, start.ts, toasts.ts, toolbar.ts, visible.ts
+src/style.css, index.html, vite.config.ts, vercel.json, tsconfig.json, package.json, tools/gen-code-doc.py
 ```
 
-## 2. Boot order (src/main.ts)
+## 2. Screen layout and boot order (src/main.ts)
+
+Layout (one full-screen `.screen`): `.hud` top-left (counter, per-tap line, Shop / Phone / gear buttons), `.stage-area` in the middle (`.stage` with Facty + `.hotspot`, and the `.fx` layer), `.toolbar` carousel at the bottom. Shop and Phone are glass sheets (`.sheet`) opened over a `.scrim`.
 
 1. `isAllowedPath(location.pathname)` false: `showNotFound()` and stop.
 2. `layers.consumeRefreshFlags()` (logs a mid-layer refresh), `loadSave()`.
-3. Build the page: `mountHud`, stage panel + `mountStage`, `mountShop`, `mountToasts`, `mountPhone`, and `mountDebug` when the URL has `?debug`.
+3. Build: `.screen`, `mountBackdrop(screen)` (optional image), `initSheets()`, `mountShop()` and `mountPhone()` (each returns `{ open }`), `mountHud(screen, { shop, phone, settings })`, `.stage-area` + `mountStage(area)`, `mountToolbar(screen)`, `mountToasts()`, `mountDebug()` only with `?debug`.
 4. `bus.on('change', checkAchievements)`, `changed()`.
-5. `await showStart()` (start card). Then `audio.unlock()`, `audio.playMusic('idle')`, `startAutosave()`, `startTicker()`.
+5. `await showStart()`. Then `startAutosave()`, `audio.unlock()`, `audio.playMusic('idle')`, `startTicker()`.
 
 ## 3. Game state (src/core/state.ts)
 
@@ -126,7 +128,7 @@ export const defineAchievement = (d: AchievementDef) => d
 export const defineEvent = (d: EventDef) => d
 ```
 
-Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`, `helpers`, `upgrades`, `achievements`, `events`, sorted by `order`) with helpers `itemById`, `helperById`, `modifierUpgrade`. `export default defineX({...})` in each file.
+Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`, `helpers`, `upgrades`, `achievements`, `events`, sorted by `order`) with helpers `itemById`, `helperById`, `modifierUpgrade`. Each file is `export default defineX({...})`.
 
 ## 5. Exported API
 
@@ -139,11 +141,11 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 - `bus` object: `on(name: string, fn: Fn)`, `emit(name: string, data?: unknown)`
 
 **src/core/content.ts**
-- `const items: ItemDef[]` (auto-loaded from ../data/items/*.ts, sorted by order)
-- `const helpers: HelperDef[]` (auto-loaded from ../data/helpers/*.ts, sorted by order)
-- `const upgrades: UpgradeDef[]` (auto-loaded from ../data/upgrades/*.ts, sorted by order)
-- `const achievements: AchievementDef[]` (auto-loaded from ../data/achievements/*.ts, sorted by order)
-- `const events: EventDef[]` (auto-loaded from ../data/events/*.ts, sorted by order)
+- `const items = load<ItemDef>(import.meta.glob('../data/items/*.ts', { eager: true }))`
+- `const helpers = load<HelperDef>(import.meta.glob('../data/helpers/*.ts', { eager: true }))`
+- `const upgrades = load<UpgradeDef>(import.meta.glob('../data/upgrades/*.ts', { eager: true }))`
+- `const achievements = load<AchievementDef>(`
+- `const events = load<EventDef>(import.meta.glob('../data/events/*.ts', { eager: true }))`
 - `const itemById = (id: string) => items.find((i) => i.id === id)`
 - `const helperById = (id: string) => helpers.find((h) => h.id === id)`
 - `const modifierUpgrade = upgrades.find((u) => u.id === 'click-modifier')`
@@ -163,20 +165,20 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 - `const defineEvent = (d: EventDef) => d`
 
 **src/core/game.ts**
-- `const modifierMult = () => 1 + modLevel * bonusPerLevel`
+- `const modifierMult = () =>`
 - `const toolPower = () => itemById(state.equipped)?.power ?? 1`
 - `const clickValue = () => toolPower() * modifierMult()`
-- `const perSecond = () => sum(owned helper share) * clickValue()`
+- `const perSecond = () =>`
 - `const scaled = (price: number) => Math.ceil(price * economy.priceScale)`
 - `const itemPrice = (id: string) => scaled(itemById(id)?.price ?? 0)`
 - `const helperPrice = (id: string) => scaled(helperById(id)?.price ?? 0)`
-- `const modifierPrice = () => ceil(basePrice * growth ^ modLevel)`
+- `const modifierPrice = () =>`
 - `const actOk = (actReq?: number) => state.act >= (actReq ?? 1)`
 - `function buyItem(id: string): boolean`
 - `function equipItem(id: string)`
 - `function buyHelper(id: string): boolean`
 - `function buyModifier(): boolean`
-- `const encounterInfo = () => ({ taps, chance })`
+- `const encounterInfo = () => (`
 - `function encounterActive(): boolean`
 - `function resetEncounter()`
 - `function tap(): number`
@@ -186,7 +188,7 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 - `const totalHelpers = () => helpers.length`
 
 **src/core/layers.ts**
-- `layers` object: `isBase(): boolean`, `push(name: string)`, `pop()`, `setBossLive(on: boolean)`, `setVnLive(on: boolean)`, `consumeRefreshFlags(): {boss: boolean, vn: boolean}`
+- `layers` object: `push(name: string)`, `pop()`, `setBossLive(on: boolean)`, `setVnLive(on: boolean)`, `consumeRefreshFlags()`
 
 **src/core/notifications.ts**
 - `interface Notice`
@@ -221,25 +223,33 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 ### UI (src/ui)
 
 **src/ui/dom.ts**
-- `function h(tag, props = {}, ...kids)`: element builder. Props: `class`, `text`, `on<event>` handlers, anything else becomes an attribute. Kids are Nodes or strings (null/false skipped).
+- `function h<K extends keyof HTMLElementTagNameMap>(`
 - `function icon(node: IconNode, size = 18): SVGElement`
 - `function gameImg(src: string | undefined, label: string, cls = ''): HTMLElement`
 - `const clear = (el: HTMLElement) => el.replaceChildren()`
 
 **src/ui/hud.ts**
-- `function mountHud(parent: HTMLElement)`
+- `interface HudActions`
+- `function mountHud(parent: HTMLElement, actions: HudActions)`
 
 **src/ui/notFound.ts**
 - `function showNotFound()`
 
 **src/ui/phone.ts**
-- `function mountPhone()`
+- `type PhoneTab = 'events' | 'achievements' | 'settings'`
+- `function mountPhone(): { open: (tab?: PhoneTab) => void }`
+
+**src/ui/sheets.ts**
+- `function initSheets()`
+- `function openSheet(el: HTMLElement)`
+- `function closeSheet()`
 
 **src/ui/shop.ts**
-- `function mountShop(parent: HTMLElement)`
+- `function mountShop(): { open: () => void }`
 
 **src/ui/stage.ts**
 - `function mountStage(parent: HTMLElement)`
+- `function mountBackdrop(parent: HTMLElement)`
 
 **src/ui/start.ts**
 - `function showStart(): Promise<void>`
@@ -247,23 +257,31 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 **src/ui/toasts.ts**
 - `function mountToasts()`
 
+**src/ui/toolbar.ts**
+- `function mountToolbar(parent: HTMLElement)`
+
+**src/ui/visible.ts**
+- `function visible<T extends { id: string }>(all: T[], owned: string[]): T[]`
+
 ### Debug (src/debug)
 
 **src/debug/debug.ts**
 - `function mountDebug()`
 
+`src/ui/dom.ts` also exports `h(tag, props = {}, ...kids)`: element builder. Props: `class`, `text`, `on<event>` handlers, anything else becomes an attribute. Kids are Nodes or strings (null/false skipped).
+
 ## 6. Event bus (src/core/bus.ts)
 
-`bus.on(name, fn)` returns an unsubscribe function, `bus.emit(name, data?)`.
+`bus.on(name, fn)` returns an unsubscribe function, `bus.emit(name, data?)`. Names and where they appear:
 
-- `bought`: used in core/game.ts
-- `change`: used in core/save.ts, core/state.ts, debug/debug.ts, main.ts, ui/hud.ts, ui/phone.ts, ui/shop.ts
-- `encounter`: used in core/game.ts, debug/debug.ts
-- `layers`: used in core/layers.ts, core/notifications.ts
-- `notice`: used in core/notifications.ts, ui/toasts.ts
-- `unread`: used in core/notifications.ts, ui/phone.ts
+- `bought`: core/game.ts
+- `change`: core/save.ts, core/state.ts, debug/debug.ts, main.ts, ui/hud.ts, ui/phone.ts, ui/shop.ts, ui/toolbar.ts
+- `encounter`: core/game.ts, debug/debug.ts
+- `layers`: core/layers.ts, core/notifications.ts
+- `notice`: core/notifications.ts, ui/toasts.ts
+- `unread`: core/notifications.ts, ui/hud.ts
 
-Payloads: `notice` carries a `Notice` (`kind: 'toast' | 'big'`, `title`, `text?`). `encounter` has none and currently only logs. `bought` has none.
+Payloads: `notice` carries a `Notice` (`kind: 'toast' | 'big'`, `title`, `text?`). `encounter` and `bought` have none. `encounter` currently only logs.
 
 ## 7. Config files (all values are current)
 
@@ -382,30 +400,32 @@ export const ui = {
 }
 ```
 
-## 8. Behavior notes (things that are easy to break)
+## 8. Behavior notes (easy to break)
 
-- Money: `clickValue() = toolPower() * modifierMult()`. `perSecond()` = sum of owned helper shares x `clickValue()`. Price helpers `itemPrice`, `helperPrice`, `modifierPrice` apply `priceScale` (`scaled()` uses `Math.ceil`).
-- `buyItem` equips the new tool. `actOk(act_req)` compares with `state.act`. Shop shows owned entries plus the next 2 not owned.
-- Taps use `pointerdown` on `.hotspot`. Keyboard activation arrives as `click` with `detail === 0`.
-- The shop only rebuilds rows when its signature (tab, owned, equipped, helpers, modLevel, act) changes. Other updates only call each row's `refresh()`, so buttons are not replaced under a click.
+- Money: `clickValue() = toolPower() * modifierMult()`. `perSecond()` = sum of owned helper shares x `clickValue()`. `itemPrice`, `helperPrice`, `modifierPrice` apply `priceScale` (`scaled()` uses `Math.ceil`).
+- `buyItem` equips the new tool. `actOk(act_req)` compares with `state.act`. Shop and toolbar list owned entries plus the next 2 not owned (`ui/visible.ts`).
+- Taps use `pointerdown` on `.hotspot`. Keyboard activation arrives as `click` with `detail === 0`. Trail and number positions are relative to `.stage-area` (the parent passed to `mountStage`). The stage has no `overflow: hidden`, so the hotspot can stick out.
+- Shop rows and toolbar cards are rebuilt only when their signature changes (owned, equipped, helpers, modLevel, act, tab). Other updates call each row's `refresh()`, so buttons are not replaced under a click.
+- Sheets (`ui/sheets.ts`): `openSheet(el)` shows one `.sheet` at a time with the `.scrim`; Escape or a scrim tap closes it. Phone `open(tab?)` clears unread, re-renders and opens.
 - Autosave starts only after the start card is dismissed (debounced 3 s, plus `visibilitychange` and `beforeunload`). `loadSave` merges over `freshState()` and runs `migrations[version]` steps.
-- Notifications: `notify()` always increments the unread badge and queues; the queue only flushes while `layers.isBase()` is true, and flushes again on the `layers` event. Layers: `push(name)` / `pop()`; `setBossLive` / `setVnLive` write the refresh flags.
+- Notifications: `notify()` always increments the unread badge (on the HUD Phone button) and queues; the queue flushes only while `layers.isBase()` is true, and again on the `layers` event. Toasts sit at the bottom on phones and at the top on wide screens.
 - Achievements are checked on every `change`; an award calls `notify` and `changed()`.
-- Encounter: `encounterActive()` needs the lightbulb owned, base view clicker, no `flags.noyahBeaten`, no `flags.actTwoReached`. Counter is in memory only. `resetEncounter()` exists for the loss case.
+- Encounter: `encounterActive()` needs the lightbulb owned, base view clicker, no `flags.noyahBeaten`, no `flags.actTwoReached`. Counter is in memory only.
 - Audio: every file is optional; `audio.unlock()` must run from a user tap before sound plays.
-- Images: `gameImg(src, label, cls)` shows a CSS placeholder until the file loads and keeps it if the file is missing. Never create image files.
-- Number display: `fmt` (whole below 1,000, then 3 significant digits, suffixes to `av`, `MAX` at 1e100), `fmtRate` (small decimals for per-click and per-second).
+- Images: `gameImg(src, label, cls)` shows a CSS placeholder until the file loads and keeps it if the file is missing. Never create image files; the optional click background is `public/images/backgrounds/click.png`.
+- Number display: `fmt` (whole below 1,000, then 3 significant digits, suffixes to `av`, `MAX` at 1e100) and `fmtRate` (small decimals for per-tap and per-second).
 
 ## 9. How to add things
 
-- **Tool:** add `src/data/items/<id>.ts` with `defineItem({ id, order, name, power, price, tier, img, desc })`. Optional `act_req`.
+- **Tool:** `src/data/items/<id>.ts` with `defineItem({ id, order, name, power, price, tier, img, desc })`. Optional `act_req`.
 - **Helper:** `src/data/helpers/<id>.ts` with `defineHelper({ id, order, name, share, price, img, desc })`.
 - **Achievement:** `src/data/achievements/<id>.ts` with `defineAchievement({ id, order, name, desc, check: (s) => boolean })`.
 - **Event:** `src/data/events/<id>.ts` with `defineEvent({ id, order, name, desc, initial })`. Statuses: hidden, new, available, done. The Events tab hides `hidden`.
-- **Layer:** use `layers.push('name')` on enter and `layers.pop()` on exit, and set the matching refresh flag for boss and VN.
-- **Phone tab:** add to `tabDefs` in `src/ui/phone.ts`, and a render function used by `render()`. Gallery and Act are stub tabs there (`stub: true`).
-- **Save field:** add to `GameState` and `freshState()` in `state.ts`; `merge()` in `save.ts` fills old saves from `freshState()`. Bump `SAVE_VERSION` and add a `migrations` step only when old data must change shape.
+- **Layer:** `layers.push('name')` on enter and `layers.pop()` on exit; for boss and VN also `setBossLive` / `setVnLive`.
+- **Phone tab:** add to `tabDefs` in `src/ui/phone.ts` and a render function used by `render()`. Gallery and Act are stub tabs there (`stub: true`).
+- **Sheet:** build an element with class `sheet`, append it to `document.body`, open with `openSheet(el)`.
+- **Save field:** add to `GameState` and `freshState()`; `merge()` in `save.ts` fills old saves. Bump `SAVE_VERSION` and add a `migrations` step only when old data must change shape.
 
-## 10. CSS and look
+## 10. CSS and look (src/style.css)
 
-Variables in `:root` of `src/style.css`: `--ink --muted --paper --bg --line --accent --accent-dark --tint --alert --radius`. Main classes: `.hud .main .panel .stage .hotspot .fx .trail .float-num .shop .tabs .tab .rows .row .btn (.ghost .on .lock .danger .small .big) .fab .badge .phone .toasts .toast .start .nf .dbg`. Flat Frutiger Metro: one accent, no gradients, no emoji.
+Frutiger Aero: glossy blue buttons, frosted glass cards, a sky gradient with CSS-drawn bubbles. No image files. Variables in `:root`: `--ink --muted --accent --accent-dark --tint --line --alert --glass --gloss --gloss-border --radius --bubble-rim --bubble-hi`. Main classes: `.screen .screen-bg .hud .counter .count .unit .sub .hud-btns .stage-area .stage .stage-facty .hotspot .fx .trail .float-num .toolbar .tool (.selected .locked .poor) .btn (.ghost .on .lock .danger .small .icon-only .big) .badge .sheet (.open) .scrim .sheet-head .tabs .tab .rows .row .phone .phone-body .toasts .toast .start .nf .dbg (.collapsed)`.

@@ -154,7 +154,7 @@ npm run build      # type check + production build into dist/
 npm run preview    # serve the build locally
 ```
 
-Add `?debug` to the address to show the debug panel (give clicks, set act, show hotspot, force encounter, reset).
+Add `?debug` to the address to show the debug panel (top-right, collapsed until you press it) (give clicks, set act, show hotspot, force encounter, reset).
 
 ### Secret path
 
@@ -193,19 +193,20 @@ Two small separate keys (`ffts2-boss-live`, `ffts2-vn-live`) detect a refresh in
 
 ## Style
 
-Flat Frutiger Metro: one accent, thin lines, small corner radius, no gradients, no emoji.
+Frutiger Aero (the v1 look): glossy blue buttons, frosted glass cards, a sky gradient with CSS bubbles, soft white glows. Everything is CSS, no image or SVG files.
 
-| Name | Hex | Use |
+| Name | Value | Use |
 |---|---|---|
-| Ink | `#14181F` | text, phone header, toasts |
-| Paper | `#FFFFFF` | panels |
-| Background | `#EEF2FA` | page |
-| Line | `#D3DAE8` | borders |
-| Accent | `#3A64FD` | header, buttons, start screen |
+| Ink | `#16264A` | text |
+| Muted | `#5A6B8C` | secondary text |
+| Accent | `#2F66F0` | buttons, links |
+| Accent dark | `#1F4FD8` | counter, titles |
+| Gloss | `#86ADFF` to `#2F5FE0` gradient | glossy button and selected tool |
+| Glass | white 82% to 55% gradient, blur 6 to 10px | cards, sheets |
 | Alert | `#E5484D` | badge, reset, debug |
 
 - Font: Open Sans (400, 600, 800), bundled locally.
-- Colors are CSS variables at the top of `src/style.css`.
+- Colors and gradients are CSS variables at the top of `src/style.css`. The sky and bubbles are in the `.screen` background. An optional `click.png` background covers them.
 - Icons come from the `lucide` package. Missing images are CSS placeholders.
 - Reduced motion is respected. Keyboard focus is visible.
 

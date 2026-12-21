@@ -16,6 +16,7 @@ These override anything older in this file.
 - Test domain: `ffts-test.alrm.my.id` (mostly test locally). The real domain is reused once v2 is satisfying.
 - README.md may be replaced when it changes.
 - The AI never generates images, SVG or other costly assets unless explicitly asked. Missing images are CSS placeholders.
+- The click screen follows the v1 look (Frutiger Aero): full-screen stage, counter and Shop / Phone / gear top-left, tool carousel at the bottom, glass sheets for Shop and Phone. The first plain "flat Metro" version was replaced.
 - Documentation is four files: FFTS2-design, FFTS2-roadmap, FFTS2-code, FFTS2-docs (replaces the old ASSETS, TUNING, DEPLOY, CHANGES, STYLE, STORY, SAVE).
 
 ## 1. What v2 is
@@ -25,7 +26,7 @@ Same cookie-clicker core as v1, rebuilt so a story can sit on top of it. The cli
 - Stack: Vite 6, TypeScript, Tailwind CSS v4, vanilla CSS animations, lucide icons. No React. Package manager: **npm**.
 - Hosting: Vercel, new repo (test deploys on `ffts-test.alrm.my.id`). A `vercel.json` rewrite sends every path to `index.html` so the secret URL does not 404 at the server.
 - Path check (client side): only `/`, `/index.html` and `/ForMaau;lgbtq.com` load the game. The check ignores letter case, ignores a trailing slash, and also accepts the encoded form (`%3B`) by decoding the path first. Other paths show the small 404 card.
-- Look: Frutiger Metro from v1, no emoji inside the game.
+- Look: Frutiger Aero from v1 (glossy blue, frosted glass, sky and bubbles), no emoji inside the game.
 - Font: a Frutiger-style stack: `"Frutiger", "Segoe UI", "Myriad Pro", "Open Sans", system-ui, sans-serif`. Open Sans is bundled through `@fontsource/open-sans` (free license) so every device gets a similar look. Step 1 uses Open Sans only.
 - v1 saves are NOT imported. v2 uses a new save key and a clean schema. v2 already contains all of v1 (the clicker, the Yohan bossfight, audio, shop, achievements), so v1 files never need to be sent again, even if asked.
 - Delivery: zip with the `/docs` folder, only changed files on updates. README.md may be replaced when it changes. No generated images or SVG (placeholders only) unless asked.

@@ -24,7 +24,7 @@ export function mountDebug() {
 
   body.append(
     info,
-    h('div', { class: 'dbg-row' }, give(1000, '+1K'), give(100000, '+100K'), give(1e7, '+10M'), give(1e12, '+1T'), give(1e15, '+1Q'), give(1e308, '+1Dc')),
+    h('div', { class: 'dbg-row' }, give(1000, '+1K'), give(100000, '+100K'), give(1e7, '+10M'), give(1e12, '+1T')),
     h('div', { class: 'dbg-row' }, act(1), act(2), act(3)),
     h(
       'div',
@@ -50,7 +50,17 @@ export function mountDebug() {
     ),
   )
 
-  const wrap = h('aside', { class: 'dbg' }, h('div', { class: 'dbg-head' }, icon(Bug, 16), 'Debug'), body)
+  const wrap = h(
+    'aside',
+    { class: 'dbg collapsed' },
+    h(
+      'button',
+      { class: 'dbg-head', type: 'button', onclick: () => wrap.classList.toggle('collapsed') },
+      icon(Bug, 16),
+      'Debug',
+    ),
+    body,
+  )
   document.body.append(wrap)
 
   const refresh = () => {

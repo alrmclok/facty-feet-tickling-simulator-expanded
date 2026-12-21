@@ -15,10 +15,12 @@ import { h } from './ui/dom'
 import { mountHud } from './ui/hud'
 import { showNotFound } from './ui/notFound'
 import { mountPhone } from './ui/phone'
+import { initSheets } from './ui/sheets'
 import { mountShop } from './ui/shop'
-import { mountStage } from './ui/stage'
+import { mountBackdrop, mountStage } from './ui/stage'
 import { showStart } from './ui/start'
 import { mountToasts } from './ui/toasts'
+import { mountToolbar } from './ui/toolbar'
 
 async function boot() {
   const app = document.getElementById('app')!
@@ -29,14 +31,23 @@ async function boot() {
 
   loadSave()
 
-  const stagePanel = h('section', { class: 'panel stage-panel' })
-  const side = h('div', { class: 'side' })
-  mountHud(app)
-  app.append(h('main', { class: 'main' }, stagePanel, side))
-  mountStage(stagePanel)
-  mountShop(side)
+  // Full-screen click screen: counter and buttons on top, Facty in the middle, tool carousel at the bottom.
+  const screen = h('div', { class: 'screen' })
+  const area = h('main', { class: 'stage-area' })
+  app.append(screen)
+  mountBackdrop(screen)
+  initSheets()
+  const shop = mountShop()
+  const phone = mountPhone()
+  mountHud(screen, {
+    shop: shop.open,
+    phone: () => phone.open(),
+    settings: () => phone.open('settings'),
+  })
+  screen.append(area)
+  mountStage(area)
+  mountToolbar(screen)
   mountToasts()
-  mountPhone()
   if (new URLSearchParams(location.search).has('debug')) mountDebug()
 
   bus.on('change', checkAchievements)

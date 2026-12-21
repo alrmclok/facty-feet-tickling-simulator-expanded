@@ -1,3 +1,4 @@
+import { X } from 'lucide'
 import { economy } from '../config/economy'
 import { audio } from '../core/audio'
 import { helpers, items, modifierUpgrade } from '../core/content'
@@ -15,7 +16,9 @@ import {
 import { bus } from '../core/bus'
 import { fmt, fmtRate } from '../core/numberFormat'
 import { state } from '../core/state'
-import { gameImg, h } from './dom'
+import { closeSheet, openSheet } from './sheets'
+import { visible } from './visible'
+import { gameImg, h, icon } from './dom'
 
 type Tab = 'tools' | 'upgrades' | 'helpers'
 interface Row {
@@ -47,12 +50,6 @@ function row(opts: {
     ),
     opts.button,
   )
-}
-
-/** Owned entries plus the next two not owned yet. */
-function visible<T extends { id: string }>(all: T[], owned: string[]): T[] {
-  const notOwned = all.filter((x) => !owned.includes(x.id)).slice(0, 2)
-  return all.filter((x) => owned.includes(x.id) || notOwned.includes(x))
 }
 
 function toolRows(): Row[] {
@@ -158,10 +155,22 @@ function upgradeRows(): Row[] {
   return [{ el, refresh }]
 }
 
-export function mountShop(parent: HTMLElement) {
+export function mountShop(): { open: () => void } {
   const tabs = h('div', { class: 'tabs', role: 'tablist' })
   const list = h('div', { class: 'rows' })
-  parent.append(h('section', { class: 'panel shop' }, tabs, list))
+  const sheet = h(
+    'section',
+    { class: 'sheet shop', 'aria-label': 'Shop' },
+    h(
+      'div',
+      { class: 'sheet-head' },
+      h('div', { class: 'sheet-title', text: 'Shop' }),
+      h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Close shop', onclick: closeSheet }, icon(X, 18)),
+    ),
+    tabs,
+    list,
+  )
+  document.body.append(sheet)
 
   let rows: Row[] = []
   let sig = ''
@@ -203,4 +212,5 @@ export function mountShop(parent: HTMLElement) {
 
   bus.on('change', update)
   update()
+  return { open: () => openSheet(sheet) }
 }

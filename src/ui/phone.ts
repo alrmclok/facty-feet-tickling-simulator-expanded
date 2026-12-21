@@ -1,47 +1,34 @@
-import { Smartphone, X } from 'lucide'
+import { X } from 'lucide'
 import { audio } from '../core/audio'
 import { bus } from '../core/bus'
 import { achievements, events } from '../core/content'
-import { clearUnread, unreadCount } from '../core/notifications'
+import { clearUnread } from '../core/notifications'
 import { exportSave, importSave, resetSave } from '../core/save'
 import { changed, state } from '../core/state'
 import { h, icon } from './dom'
+import { closeSheet, openSheet } from './sheets'
 
-type PhoneTab = 'events' | 'achievements' | 'settings'
+export type PhoneTab = 'events' | 'achievements' | 'settings'
 
-export function mountPhone() {
-  let open = false
+export function mountPhone(): { open: (tab?: PhoneTab) => void } {
   let tab: PhoneTab = 'events'
   let renderedAch = -1
-
-  const badge = h('span', { class: 'badge', text: '0' })
-  const fab = h(
-    'button',
-    {
-      class: 'fab',
-      type: 'button',
-      'aria-label': 'Open phone',
-      onclick: () => toggle(),
-    },
-    icon(Smartphone, 22),
-    badge,
-  )
 
   const body = h('div', { class: 'phone-body' })
   const tabsEl = h('div', { class: 'tabs phone-tabs', role: 'tablist' })
   const panel = h(
     'section',
-    { class: 'phone', 'aria-label': 'Phone' },
+    { class: 'sheet phone', 'aria-label': 'Phone' },
     h(
       'div',
       { class: 'phone-head' },
       h('div', { class: 'phone-title', text: 'Phone' }),
-      h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Close phone', onclick: () => toggle(false) }, icon(X, 18)),
+      h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Close phone', onclick: closeSheet }, icon(X, 18)),
     ),
     tabsEl,
     body,
   )
-  document.body.append(panel, fab)
+  document.body.append(panel)
 
   const tabDefs: { id: PhoneTab | 'gallery' | 'act'; label: string; stub?: boolean }[] = [
     { id: 'events', label: 'Events' },
@@ -68,13 +55,11 @@ export function mountPhone() {
     return [t.id, b] as const
   })
 
-  function toggle(force?: boolean) {
-    open = force ?? !open
-    panel.classList.toggle('open', open)
-    if (open) {
-      clearUnread()
-      render()
-    }
+  function open(t?: PhoneTab) {
+    if (t) tab = t
+    clearUnread()
+    render()
+    openSheet(panel)
   }
 
   function renderEvents() {
@@ -208,16 +193,9 @@ export function mountPhone() {
     else renderSettings()
   }
 
-  function updateBadge() {
-    const n = unreadCount()
-    badge.textContent = String(n)
-    badge.classList.toggle('show', n > 0 && !open)
-  }
-  bus.on('unread', updateBadge)
-
   // Keep the achievements list current while it is open.
   bus.on('change', () => {
-    if (open && tab === 'achievements' && state.achievements.length !== renderedAch) render()
+    if (panel.classList.contains('open') && tab === 'achievements' && state.achievements.length !== renderedAch) render()
   })
-  updateBadge()
+  return { open }
 }

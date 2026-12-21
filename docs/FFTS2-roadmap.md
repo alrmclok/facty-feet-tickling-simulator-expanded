@@ -8,16 +8,17 @@ Read this first. It says where the project is. Then read FFTS2-code.md (what exi
 2. Before editing an existing file, ask the user to paste that exact file. Do not rewrite it from memory.
 3. Deliver a zip of changed files with the `/docs` folder. README.md may be replaced when it changes.
 4. Never generate images, SVG or other costly assets unless explicitly asked. Use CSS placeholders.
-5. At the end of every step: update this roadmap, regenerate FFTS2-code.md from the real source, and update FFTS2-design.md and FFTS2-docs.md if they changed.
+5. At the end of every step: update this roadmap, regenerate FFTS2-code.md with `python3 tools/gen-code-doc.py` (it reads the real source), and update FFTS2-design.md and FFTS2-docs.md if they changed.
 6. If anything in an older message or file conflicts with this roadmap or the design's "Revision 5" section, those win.
 
 ## Where we are
 
-Last updated: Dec 19, 2026.
+Last updated: Dec 20, 2026 (step 1 plus the Aero UI rework).
 
 | Step | What | Status |
 |---|---|---|
 | 1 | Core + clicker, new save, phone panel, notifications, start card | Done (v2.0.0) |
+| 1b | UI rework to the v1 Frutiger Aero look (full-screen stage, bottom tool carousel, glass sheets) | Done |
 | 2 | Layer manager, cutscene, VN engine, Act 1 story scenes | Next |
 | 3 | Boss engine + Noyah (with the block event) | Not started |
 | 4 | Hub + 4 chapters + bond + reveal | Not started |
@@ -27,6 +28,7 @@ Last updated: Dec 19, 2026.
 
 ## What step 1 delivered
 
+- UI rework (1b): the click screen is full-screen like v1. Counter and Shop / Phone / gear buttons top-left, Facty in the middle, tool carousel at the bottom (tap to equip or buy). Shop (Tools, Upgrades, Helpers) and Phone are glass sheets over a scrim. Look is Frutiger Aero made only from CSS: glossy blue buttons, frosted glass, sky gradient with bubbles. A background image is optional (`public/images/backgrounds/click.png`).
 - Start card, 404 card, secret path check (`/`, `/index.html`, `/ForMaau;lgbtq.com`).
 - Tap the feet: tool trail, floating numbers, pop animation, click sound.
 - Shop (Tools, Upgrades, Helpers), passive income, click modifier.
@@ -42,9 +44,10 @@ Last updated: Dec 19, 2026.
 - `defeat-noyah` event exists as `hidden`. The 67,000 goal event does not exist yet.
 - `notify` supports `kind: 'big'` (larger toast) but nothing uses it yet. Story pop-ups (67,000, Act 3) are still to build.
 - Not built: Gallery, Act switch, characters data, `config/vn.ts`, bosses, mini-games, other achievements (Perfect Phase, Beat Noyah, Beat EvilMaau, ending achievements).
+- The v1 screenshot had a Stats button; step 1 has no stats screen, so the HUD has Shop, Phone and a gear (opens Phone on Settings).
 - Hotspot values (left 31, top 50, width 95, height 30) are a guess at what the v1 numbers meant. At these values the box overflows the right side of the stage. Needs a check by the user.
 - Item and helper image filenames were chosen by the chat (see FFTS2-docs.md). The user renames files or edits the `img` line if they differ.
-- No Facty, feet or item images exist yet. Everything shows CSS placeholders.
+- No Facty, feet or item images exist yet. Everything shows CSS placeholders, so the real art may need small CSS tweaks (stage size, hotspot).
 
 ## Decisions log (all applied in the design file)
 
