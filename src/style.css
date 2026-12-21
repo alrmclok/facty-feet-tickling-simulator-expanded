@@ -26,6 +26,7 @@
 html,
 body {
   height: 100%;
+  overflow: hidden;
 }
 body {
   margin: 0;
@@ -55,7 +56,7 @@ button {
   height: 100%;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: clip;
   padding-top: env(safe-area-inset-top, 0px);
   background:
     var(--bubble-hi) 8% 62% / 120px 120px no-repeat,
@@ -475,6 +476,19 @@ button {
   border-bottom: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.6);
 }
+.sheet-head,
+.phone-head,
+.tabs {
+  flex: 0 0 auto; /* never squeeze the header or the tabs */
+}
+.tabs {
+  overflow-y: hidden; /* no extra vertical scrollbar on the tabs */
+}
+.rows,
+.phone-body {
+  flex: 1 1 auto;
+  min-height: 0; /* lets the list shrink and scroll inside the sheet */
+}
 .tab {
   flex: 1;
   padding: 10px 10px;
@@ -753,3 +767,27 @@ button {
   gap: 6px;
   margin-bottom: 6px;
 }
+
+/* ---------- VN and placeholder fight ---------- */
+.vn { position: fixed; inset: 0; z-index: 60; overflow: hidden; cursor: pointer; background: linear-gradient(#bfe0ff, #eef7ff); }
+.vn.black { background: #000; }
+.vn-bg, .vn-bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.vn.black .vn-bg, .vn.black .vn-cast { visibility: hidden; }
+.vn-cast { position: absolute; inset: 0; }
+.vn-actor { position: absolute; bottom: 24%; width: min(60vw, 440px); height: 45%; transform: translateX(-50%); transition: left var(--slide), filter 0.2s; }
+.vn-actor.fade { transition: left var(--slide), opacity var(--slide), filter 0.2s; }
+.vn-actor.gone { opacity: 0; }
+.vn-actor.dim { filter: brightness(0.65); }
+.vn-img, .vn-img img { width: 100%; height: 100%; object-fit: fill; }
+.vn-box { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(94%, 720px); min-height: 18%; padding: 14px 18px; background: #fff; color: var(--ink); border-radius: var(--radius); }
+.vn.black .vn-box { background: transparent; color: #fff; }
+.vn-name { font-weight: 800; color: var(--accent-dark); }
+.vn-box.narration { font-style: italic; text-align: center; }
+.vn-choices { position: absolute; inset: 20% 8% auto; z-index: 1; display: grid; gap: 10px; }
+.vn-skip { position: absolute; top: 12px; right: 12px; }
+.vn.shake { animation: vn-shake 0.35s; }
+.vn.flash { animation: vn-flash 0.35s; }
+.vn.fight { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; color: #fff; cursor: default; }
+@keyframes vn-shake { 25% { translate: -8px 0; } 75% { translate: 8px 0; } }
+@keyframes vn-flash { 30% { filter: brightness(2.5); } }
+@media (prefers-reduced-motion: reduce) { .vn.shake, .vn.flash { animation: none; } .vn-actor, .vn-actor.fade { transition: none; } }

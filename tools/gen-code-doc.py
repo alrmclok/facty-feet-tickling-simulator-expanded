@@ -38,7 +38,7 @@ def exports(path):
     return res
 
 api = ''
-for d, title in [('src/core', 'Core (src/core)'), ('src/ui', 'UI (src/ui)'), ('src/debug', 'Debug (src/debug)')]:
+for d, title in [('src/core', 'Core (src/core)'), ('src/ui', 'UI (src/ui)'), ('src/layers', 'Layers (src/layers)'), ('src/debug', 'Debug (src/debug)')]:
     api += f"\n### {title}\n"
     for f in sorted(glob.glob(d + '/*.ts')):
         ex = exports(f)
@@ -54,7 +54,7 @@ define = read('src/core/define.ts').strip()
 
 doc = f"""# FFTS2 code map (FFTS2-code.md)
 
-Generated from the real source by `tools/gen-code-doc.py` (current: v2.0.0, step 1 plus the Aero UI rework). Purpose: a chat can use these names and signatures without the files being pasted. If a change needs the body of a file, ask for that exact file. Regenerate this file at the end of every step (`python3 tools/gen-code-doc.py` writes `docs/FFTS2-code.md`).
+Generated from the real source by `tools/gen-code-doc.py` (current: v2.0.0, step 2). Purpose: a chat can use these names and signatures without the files being pasted. If a change needs the body of a file, ask for that exact file. Regenerate this file at the end of every step (`python3 tools/gen-code-doc.py` writes `docs/FFTS2-code.md`).
 
 Stack: Vite 6, TypeScript (strict, noUnusedLocals), Tailwind CSS v4 (via `@tailwindcss/vite`, mostly unused; the look is hand-written CSS), `lucide` (vanilla), `@fontsource/open-sans`. No framework: DOM is built with the `h()` helper.
 

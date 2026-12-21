@@ -1,4 +1,4 @@
-import type { AchievementDef, EventDef, HelperDef, ItemDef, UpgradeDef } from './define'
+import type { AchievementDef, CharacterDef, EventDef, HelperDef, ItemDef, UpgradeDef } from './define'
 
 // Every file in a data folder is found automatically and sorted by `order`.
 function load<T extends { order: number }>(mods: Record<string, unknown>): T[] {
@@ -15,6 +15,10 @@ export const achievements = load<AchievementDef>(
   import.meta.glob('../data/achievements/*.ts', { eager: true }),
 )
 export const events = load<EventDef>(import.meta.glob('../data/events/*.ts', { eager: true }))
+
+export const characters = Object.values(
+  import.meta.glob('../data/characters/*.ts', { eager: true }),
+).map((m) => (m as { default: CharacterDef }).default)
 
 export const itemById = (id: string) => items.find((i) => i.id === id)
 export const helperById = (id: string) => helpers.find((h) => h.id === id)

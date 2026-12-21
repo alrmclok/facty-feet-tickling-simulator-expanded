@@ -50,6 +50,13 @@ export interface EventDef {
   initial: EventStatus
 }
 
+export interface CharacterDef {
+  id: string
+  name: string
+  slot: 'left' | 'center' | 'right'
+}
+
+export const defineCharacter = (d: CharacterDef) => d
 export const defineItem = (d: ItemDef) => d
 export const defineHelper = (d: HelperDef) => d
 export const defineUpgrade = (d: UpgradeDef) => d

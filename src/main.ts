@@ -9,6 +9,7 @@ import { bus } from './core/bus'
 import { checkAchievements, startTicker } from './core/game'
 import { layers } from './core/layers'
 import { loadSave, startAutosave } from './core/save'
+import { mountStory } from './core/story'
 import { changed } from './core/state'
 import { mountDebug } from './debug/debug'
 import { h } from './ui/dom'
@@ -48,6 +49,7 @@ async function boot() {
   mountStage(area)
   mountToolbar(screen)
   mountToasts()
+  mountStory()
   if (new URLSearchParams(location.search).has('debug')) mountDebug()
 
   bus.on('change', checkAchievements)

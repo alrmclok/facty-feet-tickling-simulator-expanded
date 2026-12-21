@@ -13,14 +13,14 @@ Read this first. It says where the project is. Then read FFTS2-code.md (what exi
 
 ## Where we are
 
-Last updated: Dec 20, 2026 (step 1 plus the Aero UI rework).
+Last updated: Dec 21, 2026 (step 2 written, build not yet run).
 
 | Step | What | Status |
 |---|---|---|
 | 1 | Core + clicker, new save, phone panel, notifications, start card | Done (v2.0.0) |
 | 1b | UI rework to the v1 Frutiger Aero look (full-screen stage, bottom tool carousel, glass sheets) | Done |
-| 2 | Layer manager, cutscene, VN engine, Act 1 story scenes | Next |
-| 3 | Boss engine + Noyah (with the block event) | Not started |
+| 2 | Layer manager, cutscene, VN engine, Act 1 story scenes | Written, needs build and test |
+| 3 | Boss engine + Noyah (with the block event) | Next |
 | 4 | Hub + 4 chapters + bond + reveal | Not started |
 | 5 | Mini-game modules + EvilMaau | Not started |
 | 6 | Gallery, replay, achievements, Act 3 placeholder | Not started |
@@ -37,10 +37,17 @@ Last updated: Dec 20, 2026 (step 1 plus the Aero UI rework).
 - Notification queue (toast, badge), save system (export, import, reset, migrations), debug panel at `?debug`.
 - Verified by type check, production build and a headless browser run (buy, hire, save, reload, 404, secret path).
 
+## What step 2 delivered
+
+- VN engine (full script format), black-screen text, Act 1 scenes, Win/Lose placeholder fight, 67,000 goal, Go button, debug scene buttons.
+- Decided: Maau transforms Yohan on purpose. Noyah is knocked out, not killed. Joke asides show on screen.
+- Lines marked `# NEW` in the scripts are drafts to replace.
+- Later: tune the hotspot.
+
 ## Stubs and known gaps
 
-- The encounter only logs to the console and emits the `encounter` bus event. Nothing listens yet. Step 2 and 3 hook the Noyah story here.
-- `layers` is a minimal stack plus the two refresh flags. Nothing sets the flags yet.
+- The Noyah fight is a placeholder until step 3.
+- A refresh mid-story returns to the clicker with nothing from that sequence saved (loss stats come with step 3).
 - `defeat-noyah` event exists as `hidden`. The 67,000 goal event does not exist yet.
 - `notify` supports `kind: 'big'` (larger toast) but nothing uses it yet. Story pop-ups (67,000, Act 3) are still to build.
 - Not built: Gallery, Act switch, characters data, `config/vn.ts`, bosses, mini-games, other achievements (Perfect Phase, Beat Noyah, Beat EvilMaau, ending achievements).

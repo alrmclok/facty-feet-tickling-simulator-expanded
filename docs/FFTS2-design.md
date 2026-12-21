@@ -202,7 +202,7 @@ Recheck notes:
 
 ### 5d. Other Act 1 rules
 
-**Pre-boss VN:** plays in full the first time, skippable on retries. Whether Maau turns Yohan into Noyah on purpose or by accident is still undecided.
+**Pre-boss VN:** plays in full the first time, skippable on retries. Maau turns Yohan into Noyah on purpose. On a win, Noyah is knocked out and turns back into Yohan (not killed).
 
 **The 67,000 goal:** counts spendable clicks. Reaching 67,000 at any moment triggers it once, and it stays unlocked even if you spend afterward (latched). It shows as a pop-up and one notification, and it does not force anything: the player can keep grinding and start the event from the Events tab when ready. The goal only exists after the Noyah fight is won. If a player reaches 67,000 before that, nothing pops up and nothing shows in the Events tab. Once the Noyah event is done, the goal appears, and if the balance is already 67,000 or more it triggers right away.
 
@@ -475,7 +475,6 @@ Each step ends with a zip of changed files plus the updated FFTS2 md files (road
 
 No blockers for step 1. These are needed in later steps:
 
-- Pre-boss VN: is the Noyah transformation intended or an accident?
 - The 4 Act 2 chapters: places, the choice in each, what Facty likes.
 - VN scripts and dialogue (draft story exists, treat as draft), written in the format of section 12.
 - Boss songs and BPMs (for limits and damage tuning).

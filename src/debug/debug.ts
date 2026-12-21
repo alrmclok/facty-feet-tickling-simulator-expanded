@@ -1,6 +1,8 @@
 import { Bug } from 'lucide'
 import { bus } from '../core/bus'
 import { encounterInfo } from '../core/game'
+import { startEvent } from '../core/story'
+import { playScene, scriptErrors, scripts } from '../layers/vn'
 import { resetSave } from '../core/save'
 import { addClicks, changed, state } from '../core/state'
 import { h, icon } from '../ui/dom'
@@ -50,6 +52,17 @@ export function mountDebug() {
     ),
   )
 
+  const small = (text: string, onclick: () => void) => h('button', { class: 'btn ghost small', type: 'button', text, onclick })
+  body.append(
+    h('div', { class: 'dbg-row' }, ...[...scripts.keys()].map((id) => small(id, () => void playScene(id)))),
+    h(
+      'div',
+      { class: 'dbg-row' },
+      small('Check scripts', () => (info.textContent = scriptErrors().join(' | ') || 'All scripts OK')),
+      small('Go: free Facty', () => startEvent('free-facty')),
+    ),
+  )
+
   const wrap = h(
     'aside',
     { class: 'dbg collapsed' },
@@ -69,7 +82,7 @@ export function mountDebug() {
   }
   bus.on('change', refresh)
   bus.on('encounter', () => {
-    info.textContent = 'Encounter fired (no scene yet)'
+    info.textContent = 'Encounter fired'
   })
   refresh()
 }

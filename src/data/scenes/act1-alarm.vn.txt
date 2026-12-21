@@ -1,0 +1,20 @@
+# Lines marked NEW are not from newffts.txt. Rewrite or delete them.
+music vn
+fadeBlack on
+sfx beep
+narrator: "The player had bought the lightbulb to help tickle Facty..."
+narrator: "but how foolish of the player to do so.."
+narrator: "because that immediately sends an ultrasonic alarm to Maau's mind."
+shake
+narrator: "He immediately went to Yohan."
+fadeBlack off
+show yohan @right
+show maau @left
+Maau: "They're in trouble."
+# NEW
+Yohan: "..Who is?"
+narrator: "With one command, Maau hit the button(?)"
+flash
+hide yohan
+show noyah @right
+narrator: "that turned Yohan into Noyah, the evil one.."

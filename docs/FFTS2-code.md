@@ -1,6 +1,6 @@
 # FFTS2 code map (FFTS2-code.md)
 
-Generated from the real source by `tools/gen-code-doc.py` (current: v2.0.0, step 1 plus the Aero UI rework). Purpose: a chat can use these names and signatures without the files being pasted. If a change needs the body of a file, ask for that exact file. Regenerate this file at the end of every step (`python3 tools/gen-code-doc.py` writes `docs/FFTS2-code.md`).
+Generated from the real source by `tools/gen-code-doc.py` (current: v2.0.0, step 2; updated by hand, rerun the script). Purpose: a chat can use these names and signatures without the files being pasted. If a change needs the body of a file, ask for that exact file. Regenerate this file at the end of every step (`python3 tools/gen-code-doc.py` writes `docs/FFTS2-code.md`).
 
 Stack: Vite 6, TypeScript (strict, noUnusedLocals), Tailwind CSS v4 (via `@tailwindcss/vite`, mostly unused; the look is hand-written CSS), `lucide` (vanilla), `@fontsource/open-sans`. No framework: DOM is built with the `h()` helper.
 
@@ -269,6 +269,17 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 - `function mountDebug()`
 
 `src/ui/dom.ts` also exports `h(tag, props = {}, ...kids)`: element builder. Props: `class`, `text`, `on<event>` handlers, anything else becomes an attribute. Kids are Nodes or strings (null/false skipped).
+
+### Added in step 2
+
+- `core/vnParse.ts`: `parseScript(file, src, knownCharacters) -> { code, errors }`
+- `core/story.ts`: `mountStory()`, `startEvent(id)`
+- `layers/vn.ts`: `scripts`, `scriptErrors()`, `playScene(id): Promise<{ result, bond }>`
+- `layers/fight.ts`: `playFightPlaceholder(): Promise<boolean>`
+- `core/content.ts`: `characters`. `core/define.ts`: `CharacterDef`, `defineCharacter`
+- `audio.playSfx(key, rate = 1)`, `audioCfg.music.vn`, `config/vn.ts`
+- Data: `data/characters/*`, `data/events/free-facty.ts`, `data/scenes/*.vn.txt`
+- Flags: `noyahBeaten`, `goalReached`, `factyFreed`
 
 ## 6. Event bus (src/core/bus.ts)
 

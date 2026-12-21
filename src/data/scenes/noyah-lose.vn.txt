@@ -1,0 +1,10 @@
+music vn
+show noyah @right
+show facty @left
+narrator: "Noyah takes back Facty and brings them to Maau,"
+hide noyah fadeout
+show maau @right fadein
+# NEW
+Facty [happy]: "Maau!"
+narrator: "and they live back together without conflict nor trauma."
+narrator: "(good end)"

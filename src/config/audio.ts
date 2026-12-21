@@ -2,6 +2,7 @@
 export const audioCfg = {
   music: {
     idle: '/sounds/idle.mp3',
+    vn: '/sounds/music-vn.mp3',
   },
   sfx: {
     click: '/sounds/click.wav',

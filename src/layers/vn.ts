@@ -1,0 +1,183 @@
+import { audioCfg } from '../config/audio'
+import { vn } from '../config/vn'
+import { audio } from '../core/audio'
+import { characters } from '../core/content'
+import { layers } from '../core/layers'
+import { state } from '../core/state'
+import { parseScript } from '../core/vnParse'
+import { gameImg, h } from '../ui/dom'
+
+const raw = import.meta.glob('../data/scenes/*.vn.txt', { query: '?raw', import: 'default', eager: true })
+const known = characters.map((c) => c.id)
+export const scripts = new Map(
+  Object.entries(raw).map(([path, src]) => {
+    const id = path.split('/').pop()!.replace('.vn.txt', '')
+    return [id, parseScript(id + '.vn.txt', src as string, known)] as const
+  }),
+)
+export const scriptErrors = () => [...scripts.values()].flatMap((s) => s.errors)
+
+export type VnResult = { result: 'win' | 'lose' | null; bond: boolean }
+
+export function playScene(id: string): Promise<VnResult> {
+  const code = scripts.get(id)?.code ?? []
+  const skippable = state.gallery.includes(id) // only seen scenes can be skipped
+  const bg = h('div', { class: 'vn-bg' })
+  const cast = h('div', { class: 'vn-cast' })
+  const nameEl = h('div', { class: 'vn-name' })
+  const textEl = h('p', { class: 'vn-text' })
+  const choices = h('div', { class: 'vn-choices' })
+  const box = h('div', { class: 'vn-box' }, nameEl, textEl)
+  const root = h('div', { class: 'vn', tabindex: '0', role: 'dialog' }, bg, cast, choices, box)
+  const actors = new Map<string, HTMLElement>()
+  const out: VnResult = { result: null, bond: false }
+  let pc = 0
+  let timer = 0
+  let full = ''
+  let skipping = false
+  let waitingChoice = false
+
+  return new Promise((resolve) => {
+    const finish = () => {
+      window.clearInterval(timer)
+      root.remove()
+      if (!state.gallery.includes(id)) state.gallery.push(id)
+      layers.pop()
+      resolve(out)
+    }
+
+    const actor = (who: string, expr?: string) => {
+      let el = actors.get(who)
+      const c = characters.find((x) => x.id === who)!
+      if (!el) {
+        el = h('div', { class: 'vn-actor gone' })
+        el.style.left = vn.positions[c.slot] + '%'
+        cast.append(el)
+        actors.set(who, el)
+        expr ??= 'neutral'
+      }
+      if (expr && el.dataset.expr !== expr) {
+        el.dataset.expr = expr
+        const file = who === 'facty' ? `facty-${expr}` : who === 'shaded' ? 'shaded-figure' : who
+        el.replaceChildren(gameImg(`/images/characters/${file}.png`, c.name, 'vn-img'))
+      }
+      return el
+    }
+
+    const restart = (el: HTMLElement, cls: string) => {
+      el.classList.remove(cls)
+      void el.offsetWidth
+      el.classList.add(cls)
+    }
+
+    const type = (text: string) => {
+      full = text
+      let n = 0
+      textEl.textContent = ''
+      timer = window.setInterval(() => {
+        textEl.textContent = full.slice(0, ++n)
+        if (full[n - 1] !== ' ' && n % vn.beepEvery === 0) audio.playSfx('beep', 0.8 + Math.random() * 0.4)
+        if (n >= full.length) {
+          window.clearInterval(timer)
+          timer = 0
+        }
+      }, vn.typeMs)
+    }
+
+    /** Runs commands until the next dialogue line, choice or end. */
+    const next = () => {
+      while (pc < code.length) {
+        const c = code[pc++]
+        if (c.op === 'goto') pc = c.to
+        else if (c.op === 'if') {
+          if (!state.flags[c.flag]) pc = c.to
+        } else if (c.op === 'char') {
+          const el = actor(c.who, c.expr)
+          void el.offsetWidth
+          el.classList.toggle('fade', c.fade)
+          if (c.pos) el.style.left = vn.positions[c.pos as keyof typeof vn.positions] + '%'
+          if (c.act !== 'move') el.classList.toggle('gone', c.act === 'hide')
+        } else if (c.op === 'say') {
+          if (c.who !== 'narrator' && (c.expr || actors.has(c.who))) actor(c.who, c.expr)
+          if (skipping) continue
+          for (const [who, el] of actors) el.classList.toggle('dim', c.who !== 'narrator' && who !== c.who)
+          nameEl.textContent = characters.find((x) => x.id === c.who)?.name ?? ''
+          box.classList.toggle('narration', c.who === 'narrator')
+          type(c.text)
+          return
+        } else if (c.op === 'choice') {
+          skipping = false
+          waitingChoice = true
+          for (const o of c.options)
+            choices.append(
+              h('button', {
+                class: 'btn big',
+                type: 'button',
+                text: o.text,
+                onclick: (e: Event) => {
+                  e.stopPropagation()
+                  choices.replaceChildren()
+                  waitingChoice = false
+                  pc = o.to
+                  next()
+                },
+              }),
+            )
+          return
+        } else {
+          const { name, arg } = c
+          if (name === 'bg') bg.replaceChildren(gameImg(`/images/backgrounds/${arg}.png`, '', 'vn-bg-img'))
+          else if (name === 'fadeBlack') root.classList.toggle('black', arg !== 'off')
+          else if (name === 'music' && arg in audioCfg.music) audio.playMusic(arg as keyof typeof audioCfg.music)
+          else if (name === 'sfx' && !skipping && arg in audioCfg.sfx) audio.playSfx(arg as keyof typeof audioCfg.sfx)
+          else if ((name === 'shake' || name === 'flash') && !skipping) restart(root, name)
+          else if (name === 'bond') out.bond = true
+          else if (name === 'setFlag') state.flags[arg] = true
+          else if (name === 'win' || name === 'lose') {
+            out.result = name
+            break
+          } else if (name === 'end' || name === 'startBoss') break
+        }
+      }
+      finish()
+    }
+
+    const advance = () => {
+      if (waitingChoice) return
+      if (timer) {
+        window.clearInterval(timer)
+        timer = 0
+        textEl.textContent = full
+      } else next()
+    }
+
+    if (skippable)
+      root.append(
+        h('button', {
+          class: 'btn ghost small vn-skip',
+          type: 'button',
+          text: 'Skip',
+          onclick: (e: Event) => {
+            e.stopPropagation()
+            if (waitingChoice) return
+            window.clearInterval(timer)
+            timer = 0
+            skipping = true
+            next()
+          },
+        }),
+      )
+    root.addEventListener('click', advance)
+    root.addEventListener('keydown', (e) => {
+      if (e.target === root && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault()
+        advance()
+      }
+    })
+    root.style.setProperty('--slide', vn.slideMs + 'ms')
+    layers.push('vn')
+    document.body.append(root)
+    root.focus()
+    next()
+  })
+}

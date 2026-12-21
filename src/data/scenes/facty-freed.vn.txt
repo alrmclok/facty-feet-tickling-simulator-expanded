@@ -1,0 +1,12 @@
+music vn
+show facty @left
+show shaded @right fadein
+narrator: "Player frees Facty for good, because that's all the clicks player needed."
+# line from your Act 1 plan
+shaded: "I'm done with you."
+hide shaded fadeout
+move facty @center
+narrator: "Facty soon then met back with Maau, who seemed oddly happy with something."
+show maau @right
+# NEW
+Maau: "Heyyy. Missed you. Totally normal amount."

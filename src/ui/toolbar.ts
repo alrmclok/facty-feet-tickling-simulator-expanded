@@ -63,7 +63,8 @@ export function mountToolbar(parent: HTMLElement) {
     cards.forEach((c) => c.refresh())
     if (state.equipped !== lastEquipped) {
       lastEquipped = state.equipped
-      cards.find((c) => c.id === state.equipped)?.el.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' })
+      const el = cards.find((c) => c.id === state.equipped)?.el
+      if (el) bar.scrollTo({ left: el.offsetLeft - (bar.clientWidth - el.offsetWidth) / 2, behavior: 'smooth' })
     }
   }
 

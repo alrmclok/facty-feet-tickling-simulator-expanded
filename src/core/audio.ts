@@ -25,11 +25,13 @@ export const audio = {
   unlock() {
     unlocked = true
   },
-  playSfx(key: keyof typeof audioCfg.sfx) {
+  playSfx(key: keyof typeof audioCfg.sfx, rate = 1) {
     if (!unlocked) return
     const url = audioCfg.sfx[key]
     const node = get(url).cloneNode() as HTMLAudioElement
     node.volume = Math.max(0, Math.min(1, level('sfx')))
+    node.preservesPitch = false
+    node.playbackRate = rate
     node.play().catch(() => {})
   },
   playMusic(key: keyof typeof audioCfg.music) {

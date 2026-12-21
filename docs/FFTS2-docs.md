@@ -216,8 +216,8 @@ Frutiger Aero (the v1 look): glossy blue buttons, frosted glass cards, a sky gra
 
 Story content (the encounter after the Lightbulb, Noyah, Evil Yohan, dialogue, endings) arrives in later build steps.
 
-Step 1 only has the hooks:
+Act 1 scripts are in `src/data/scenes/` (optional `public/sounds/music-vn.mp3`). Hooks:
 
-- `src/config/encounter.ts` and `encounterActive()` decide when an encounter fires. For now it logs a message and emits an `encounter` event.
+- `src/config/encounter.ts` and `encounterActive()` decide when an encounter fires. It emits `encounter`, which `core/story.ts` turns into the Noyah scenes.
 - `src/data/events/defeat-noyah.ts` exists as a hidden event for the Events tab.
 - `src/core/layers.ts` holds the layer stack that cutscenes and fights will use. Notifications wait while a layer is open.

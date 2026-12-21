@@ -2,6 +2,7 @@ import { X } from 'lucide'
 import { audio } from '../core/audio'
 import { bus } from '../core/bus'
 import { achievements, events } from '../core/content'
+import { startEvent } from '../core/story'
 import { clearUnread } from '../core/notifications'
 import { exportSave, importSave, resetSave } from '../core/save'
 import { changed, state } from '../core/state'
@@ -77,6 +78,9 @@ export function mountPhone(): { open: (tab?: PhoneTab) => void } {
           h('div', { class: 'li-name', text: e.name }),
           h('div', { class: 'li-desc', text: e.desc }),
           h('div', { class: 'li-tag', text: st === 'done' ? 'Done' : st === 'new' ? 'New' : 'Available' }),
+          e.id === 'free-facty' && st !== 'done'
+            ? h('button', { class: 'btn small', type: 'button', text: 'Go', onclick: () => startEvent(e.id) })
+            : null,
         ),
       )
     }
