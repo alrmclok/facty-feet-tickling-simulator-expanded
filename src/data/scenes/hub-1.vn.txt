@@ -1,0 +1,25 @@
+bg hub-1
+show maau
+show facty
+narrator: maau said its because he is a "cultured man" now.
+maau: look at this one. you have to FEEL it.
+facty: i feel like its a red square maau
+show zacharie fadein
+zacharie: welcome, welcome! ancient artifacts, very fair price.
+facty: no.
+maau: i didnt say anything!
+hide zacharie fadeout
+narrator: a weird statue with a huge forehead. facty looks tired. think maau, THINK.
+choice:
+option "thats us. you're the forehead":
+  facty: why am I the forehead??
+  maau: because you're the smart one.
+  facty: ...oh. wait that was almost nice.
+  narrator: later facty finds a tiny statue keychain in their pocket. they keep touching it.
+  bond +1
+option "can we go now, my legs hurt":
+  facty: oh.. yeah. sure.
+  maau: no wait, my legs, not the date
+  facty: its fine. (it is not fine)
+choiceend
+end

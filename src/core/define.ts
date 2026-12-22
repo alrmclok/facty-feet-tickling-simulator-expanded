@@ -57,6 +57,27 @@ export interface CharacterDef {
 }
 
 export const defineCharacter = (d: CharacterDef) => d
+export interface BossPhase {
+  hp: number
+  time: number
+  safe: number[]
+  orange: number
+  red: number[]
+  block?: number[] // seconds between screen blocks
+}
+
+export interface BossDef {
+  id: string
+  name: string
+  music: 'noyah'
+  bpm: number
+  offset: number
+  damage: number
+  heal: number
+  phases: BossPhase[]
+}
+
+export const defineBoss = (d: BossDef) => d
 export const defineItem = (d: ItemDef) => d
 export const defineHelper = (d: HelperDef) => d
 export const defineUpgrade = (d: UpgradeDef) => d

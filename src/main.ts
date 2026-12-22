@@ -9,11 +9,13 @@ import { bus } from './core/bus'
 import { checkAchievements, startTicker } from './core/game'
 import { layers } from './core/layers'
 import { loadSave, startAutosave } from './core/save'
+import { mountOrientation } from './core/orient'
 import { mountStory } from './core/story'
 import { changed } from './core/state'
 import { mountDebug } from './debug/debug'
 import { h } from './ui/dom'
 import { mountHud } from './ui/hud'
+import { mountHub } from './ui/hub'
 import { showNotFound } from './ui/notFound'
 import { mountPhone } from './ui/phone'
 import { initSheets } from './ui/sheets'
@@ -48,12 +50,15 @@ async function boot() {
   screen.append(area)
   mountStage(area)
   mountToolbar(screen)
+  mountHub(screen)
   mountToasts()
   mountStory()
+  mountOrientation()
   if (new URLSearchParams(location.search).has('debug')) mountDebug()
 
   bus.on('change', checkAchievements)
   changed()
+  document.addEventListener('dragstart', (e) => e.preventDefault()) // no dragging text or images
 
   await showStart()
   startAutosave() // nothing is written until the player presses Start or Continue

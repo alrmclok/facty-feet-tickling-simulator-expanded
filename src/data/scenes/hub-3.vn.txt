@@ -1,0 +1,27 @@
+bg hub-3
+show maau
+show facty
+narrator: a warteg. maau calls it a very exclusive place.
+show shrek fadein
+shrek: THE LAST ONION??
+hide shrek fadeout
+show judge fadein
+judge: a splendid establishment for a courtship, is it not?
+hide judge fadeout
+show ibu fadein
+ibu: what do you want, mas?
+choice:
+option "telur balado, tempe, two es teh. extra sauce on theirs":
+  facty: ..you remembered the sauce?
+  narrator: facty puts half their tempe on maau's plate. basically a proposal.
+  bond +1
+option "one plate, we share, can i pay tomorrow":
+  facty: maau. where is your money.
+  maau: ...there was a man with a mask.
+choiceend
+hide ibu fadeout
+narrator: sambal time. the real maau always cries and blames the fan.
+maau: mm, nice.
+facty: ..not spicy?
+maau: why would a fan make me cry, dear.
+end

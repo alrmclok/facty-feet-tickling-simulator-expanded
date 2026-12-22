@@ -1,0 +1,24 @@
+bg reveal
+show maau
+show facty
+narrator: same messy desk, same sock under the chair. but the pillow smells like nothing.
+narrator: the real maau likes yuri more than yaoi. he has slides about it.
+facty: i've been really into yaoi lately. (a lie) you like yaoi more than yuri, right?
+maau: yes. of course. we have so much in common, dear.
+facty: ..i need to pee.
+narrator: the door locks by itself.
+hide maau
+show evilmaau
+evilmaau: and i was doing so well. the museum, the fish, that egg..
+facty: where is he.
+evilmaau: with yanty. he doesnt even miss you.
+shake
+flash
+show shrek fadein
+show maau @left
+maau: FACTY!
+facty: ..yaoi or yuri.
+maau: YURI?? obviously?? do i need to get the slides??
+facty: you idiot. you took so long.
+evilmaau: touching. now which one of you wants to lose first?
+end

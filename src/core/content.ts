@@ -16,6 +16,16 @@ export const achievements = load<AchievementDef>(
 )
 export const events = load<EventDef>(import.meta.glob('../data/events/*.ts', { eager: true }))
 
+export interface PlaceDef {
+  id: string // also the scene file name
+  order: number
+  name: string
+  final?: boolean
+  x: number // spot on the map, percent
+  y: number
+}
+export const places = load<PlaceDef>(import.meta.glob('../data/places/*.ts', { eager: true }))
+
 export const characters = Object.values(
   import.meta.glob('../data/characters/*.ts', { eager: true }),
 ).map((m) => (m as { default: CharacterDef }).default)

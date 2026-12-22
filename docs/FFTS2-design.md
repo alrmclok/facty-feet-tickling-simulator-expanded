@@ -229,10 +229,10 @@ Starting numbers come from v1 (the Yohan fight) and get tuned.
 
 | | Phase 1 | Phase 2 |
 | --- | --- | --- |
-| HP | 3,000 | 5,000 |
+| HP | 3,000 | 4,000 |
 | Time limit | 40 s | 60 s |
 | Safe window | 4 to 6 s | 3 to 5 s |
-| Orange warning | 0.75 s | 0.5 s |
+| Orange warning | 1 s | 0.5 s |
 | Red (do not click) | 2 to 3 s | 2 to 3 s |
 | Rules | safe (hit), orange warning, red (clicking heals) | same cycle plus a random block event |
 | Block event | none | A screen covers the attack area. Click 3 scattered buttons to unlock attacking again. Timer keeps running. Rare (about every 8 to 12 s), tunable. |
@@ -491,3 +491,15 @@ No blockers for step 1. These are needed in later steps:
 - Before editing an existing file, the chat asks for that exact file instead of rewriting it from memory.
 - Each step ends with a zip of changed files and updated FFTS2 md files. The roadmap and code files are always refreshed.
 - Setup stays as built: Vite 6, TypeScript, Tailwind CSS v4, lucide, `@fontsource/open-sans`, npm, Vercel with the rewrite from section 1.
+
+## Revision 6 (Dec 22, 2026), overrides older text
+
+- Hub chapters can be played in any order. A loss stays open, a win locks it. The last place opens after all other chapters are won.
+- The phone's Act tab switches between Clicker (Act 1) and Hub once Act 2 has started.
+- On touch devices the player is asked once whether to use landscape (hub, story scenes, fights). Saying no lists the limits. It can be changed in Settings.
+- The clicker stays upright. A notice and short delay come before a fight turns the screen.
+
+### Maybe list (not decided)
+
+- More or different chapters.
+- Story changes and extra cameos. The scene files are the source for the story.

@@ -791,3 +791,69 @@ button {
 @keyframes vn-shake { 25% { translate: -8px 0; } 75% { translate: 8px 0; } }
 @keyframes vn-flash { 30% { filter: brightness(2.5); } }
 @media (prefers-reduced-motion: reduce) { .vn.shake, .vn.flash { animation: none; } .vn-actor, .vn-actor.fade { transition: none; } }
+
+/* ---------- boss fight ---------- */
+.boss { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px; overflow: hidden; color: #fff; background: radial-gradient(circle, #8c1220, #24040a 75%); user-select: none; touch-action: manipulation; }
+.boss-spikes { position: absolute; inset: 0; pointer-events: none; background: conic-gradient(from 135deg at 50% 100%, #000 90deg, #0000 0) 0 0 / 40px 28px repeat-x, conic-gradient(from -45deg at 50% 0, #000 90deg, #0000 0) 0 100% / 40px 28px repeat-x; animation: boss-bop var(--beat) var(--offset) infinite; }
+.boss-top { position: relative; width: min(100%, 520px); margin-top: 28px; text-align: center; }
+.boss-name { font-weight: 800; }
+.boss-bar { height: 16px; margin: 6px 0; background: #0008; border: 2px solid #fff; border-radius: 9px; overflow: hidden; }
+.boss-fill { height: 100%; background: #ff4757; }
+.boss-say { min-height: 1.6em; font-style: italic; }
+.boss-arena { position: relative; flex: 1; width: min(100%, 520px); display: grid; place-items: center; }
+.boss-target { width: min(60vw, 260px); height: min(44vh, 320px); padding: 0; background: none; border: 0; cursor: pointer; color: var(--ink); }
+.boss.p2 .boss-target { animation: boss-eight 6s linear infinite; }
+.boss-bop, .boss-img { width: 100%; height: 100%; }
+.boss-bop { animation: boss-bop var(--beat) var(--offset) infinite; }
+.boss.p2 .boss-bop { animation-name: boss-bop-soft; }
+.boss-target.hit .boss-img { animation: boss-hit 0.15s; }
+.boss-status { position: relative; margin-bottom: 36px; padding: 8px 22px; border-radius: 99px; font-weight: 800; background: #1f8f4e; }
+.boss[data-mode='intro'] .boss-status { background: #555; }
+.boss[data-mode='orange'] .boss-status, .boss[data-mode='orange'] .boss-arena { background: #d97706; }
+.boss[data-mode='red'] .boss-status, .boss[data-mode='red'] .boss-arena { background: #e5202a; }
+.boss-arena { border-radius: var(--radius); }
+.boss-block { position: absolute; inset: 0; display: none; background: #111d; border-radius: var(--radius); }
+.boss-block.on { display: block; }
+.boss-block .btn { position: absolute; width: 28%; }
+.boss-need { font-size: 0.8rem; opacity: 0.8; }
+.boss-debug { position: absolute; bottom: 4px; right: 8px; display: flex; gap: 6px; }
+@keyframes boss-bop { 0% { scale: 1.05; } 50%, 100% { scale: 1; } }
+@keyframes boss-bop-soft { 0% { scale: 1.02; } 50%, 100% { scale: 1; } }
+@keyframes boss-hit { 50% { filter: brightness(2); } }
+@keyframes boss-eight { 0%, 50%, 100% { translate: 0 0; } 12.5% { translate: 18% -10%; } 25% { translate: 28% 0; } 37.5% { translate: 18% 10%; } 62.5% { translate: -18% -10%; } 75% { translate: -28% 0; } 87.5% { translate: -18% 10%; } }
+@media (prefers-reduced-motion: reduce) { .boss-spikes, .boss-bop, .boss.p2 .boss-target { animation: none; } }
+
+/* Act 2 hub */
+.hub { display: none; }
+.screen.in-hub .hub { display: flex; flex-direction: column; justify-content: center; gap: 12px; position: absolute; inset: 120px 0 0; margin: auto; width: min(90%, 360px); overflow-y: auto; }
+.screen.in-hub .stage-area, .screen.in-hub .toolbar, .screen.in-hub .counter, .screen.in-hub .sub, .screen.in-hub .hud-btns .btn:first-child { display: none; }
+.hub-bond { text-align: center; font-weight: 800; }
+
+/* no blue selection or image dragging */
+body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+img { -webkit-user-drag: none; pointer-events: none; }
+
+/* orientation popups and landscape layout */
+.modal { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 16px; background: #0009; }
+.modal-card { display: grid; gap: 10px; width: min(100%, 420px); max-height: 100%; overflow-y: auto; padding: 18px; background: #fff; color: var(--ink); border-radius: var(--radius); text-align: center; }
+.modal-card p { margin: 0; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .screen.in-hub .hub { display: grid; grid-template-columns: 1fr 1fr; align-content: center; inset: 70px 0 8px; width: min(94%, 640px); }
+  .screen.in-hub .hub-bond { grid-column: 1 / -1; margin: 0; }
+  .vn-actor { bottom: 20%; height: 65%; width: min(32vw, 320px); }
+  .vn-box { bottom: 8px; padding: 8px 14px; }
+  .vn-choices { inset: 8% 15% auto; }
+  .boss { gap: 4px; padding: 6px; }
+  .boss-top { margin-top: 4px; }
+}
+
+/* Act 2 map */
+.screen.in-hub .hub { display: block; position: absolute; inset: 80px 8px 8px; width: auto; margin: 0; overflow: hidden; border-radius: var(--radius); background: url('/images/backgrounds/hub.png') center / cover, linear-gradient(#bfe0ff, #d9f5d0); }
+.hub-bond { position: absolute; top: 6px; right: 12px; margin: 0; }
+.hub-spot { position: absolute; transform: translate(-50%, -50%); width: 84px; height: 84px; padding: 6px; border-radius: 50%; border: 3px solid #fff; background: linear-gradient(#86adff, #2f5fe0); color: #fff; font: inherit; font-size: 13px; font-weight: 800; box-shadow: 0 6px 14px #0004; cursor: pointer; }
+.hub-spot:disabled { filter: grayscale(1); opacity: 0.7; cursor: default; }
+.hub-spot.done { filter: none; background: #3a9d5d; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .screen.in-hub .hub { inset: 64px 8px 8px; }
+  .hub-spot { width: 72px; height: 72px; font-size: 12px; }
+}

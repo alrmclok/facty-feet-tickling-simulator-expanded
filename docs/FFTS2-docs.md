@@ -191,6 +191,12 @@ Two small separate keys (`ffts2-boss-live`, `ffts2-vn-live`) detect a refresh in
 
 ---
 
+## Boss
+
+Noyah numbers: `src/data/bosses/noyah.ts`. Lines: `src/data/lines/noyah.ts`. Optional files: `public/sounds/music-boss-noyah.mp3`, `attack.wav`, `orange.wav`, `public/images/characters/noyah.png`. `?debug` shows needed taps per second, Clear phase and Lose.
+
+---
+
 ## Style
 
 Frutiger Aero (the v1 look): glossy blue buttons, frosted glass cards, a sky gradient with CSS bubbles, soft white glows. Everything is CSS, no image or SVG files.
@@ -221,3 +227,11 @@ Act 1 scripts are in `src/data/scenes/` (optional `public/sounds/music-vn.mp3`).
 - `src/config/encounter.ts` and `encounterActive()` decide when an encounter fires. It emits `encounter`, which `core/story.ts` turns into the Noyah scenes.
 - `src/data/events/defeat-noyah.ts` exists as a hidden event for the Events tab.
 - `src/core/layers.ts` holds the layer stack that cutscenes and fights will use. Notifications wait while a layer is open.
+
+---
+
+## Act 2 and landscape
+
+- A place = one file in `src/data/places/` plus a `.vn.txt` with the same id in `src/data/scenes/`.
+- Landscape code is in `src/core/orient.ts`. Some browsers (iPhone) cannot force it, so a "turn your phone" hint shows instead.
+- The hub is a map: each place file has x and y (percent). Background: public/images/backgrounds/hub.png. After Facty is freed the clicker shows facty-cardboard.png.

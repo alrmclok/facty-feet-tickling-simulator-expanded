@@ -1,0 +1,24 @@
+bg hub-4
+show maau
+show facty
+narrator: monas. the lift line is SO long.
+show bigron fadein
+bigron: listen. love is like a free throw.
+narrator: he did not finish the sentence.
+hide bigron fadeout
+show dealer fadein
+dealer: going up? care for a game?
+facty: ..only if its rock paper scissors.
+hide dealer fadeout
+facty: when i was stuck in that website, i kept thinking about the sky. and if you were eating properly.
+facty: make a wish.
+choice:
+option "i wish you stop checking behind you all the time":
+  facty: thats a dumb wish. you're supposed to wish for money.
+  narrator: facty hides their face in his shirt. "its the wind."
+  bond +1
+option "i wish that gold on top was mine":
+  facty: cool. great. i was telling you about my feelings but cool.
+choiceend
+facty: next time, your room. you said you have snacks..
+end

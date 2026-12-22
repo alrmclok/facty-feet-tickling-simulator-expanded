@@ -9,16 +9,19 @@ Stack: Vite 6, TypeScript (strict, noUnusedLocals), Tailwind CSS v4 (via `@tailw
 ```
 src/  main.ts
 src/config/  audio.ts, economy.ts, encounter.ts, hotspot.ts, paths.ts, ui.ts, vn.ts
-src/core/  audio.ts, bus.ts, content.ts, define.ts, game.ts, layers.ts, notifications.ts, numberFormat.ts, save.ts, state.ts, story.ts, vnParse.ts
-src/data/achievements/  (6 files, one entry each): first-tickle, foot-fanatic, owned-everything, six-seven, tickle-legend, warming-up
-src/data/characters/  (5 files, one entry each): facty, maau, noyah, shaded, yohan
-src/data/events/  (2 files, one entry each): defeat-noyah, free-facty
+src/core/  audio.ts, bus.ts, content.ts, define.ts, game.ts, layers.ts, notifications.ts, numberFormat.ts, orient.ts, save.ts, state.ts, story.ts, vnParse.ts
+src/data/achievements/  (8 files, one entry each): beat-noyah, first-tickle, foot-fanatic, owned-everything, perfect-phase, six-seven, tickle-legend, warming-up
+src/data/bosses/  (1 files, one entry each): noyah
+src/data/characters/  (14 files, one entry each): batter, bigron, dealer, evilmaau, facty, ibu, judge, maau, noyah, shaded, shrek, verity, yohan, zacharie
+src/data/events/  (3 files, one entry each): act-two, defeat-noyah, free-facty
 src/data/helpers/  (5 files, one entry each): cardboard-facty, glove-crew, helper-hands, mothership-crew, roomba-pal
 src/data/items/  (19 files, one entry each): angry-roomba, ashley-bat, ashwagandha, autoclicker-usb, boop, brush, deaths-scythe, feather, grass, judge-paw, lightbulb, mothership-beam, none, purification, red-rose, six-seven, spaghetti-fork, yohan-scarf, zacharie-mask
+src/data/lines/  (1 files, one entry each): noyah
+src/data/places/  (5 files, one entry each): hub-1, hub-2, hub-3, hub-4, reveal
 src/data/upgrades/  (1 files, one entry each): click-modifier
 src/debug/  debug.ts
-src/layers/  fight.ts, vn.ts
-src/ui/  dom.ts, hud.ts, notFound.ts, phone.ts, sheets.ts, shop.ts, stage.ts, start.ts, toasts.ts, toolbar.ts, visible.ts
+src/layers/  boss.ts, vn.ts
+src/ui/  dom.ts, hub.ts, hud.ts, notFound.ts, phone.ts, sheets.ts, shop.ts, stage.ts, start.ts, toasts.ts, toolbar.ts, visible.ts
 src/style.css, index.html, vite.config.ts, vercel.json, tsconfig.json, package.json, tools/gen-code-doc.py
 ```
 
@@ -130,6 +133,27 @@ export interface CharacterDef {
 }
 
 export const defineCharacter = (d: CharacterDef) => d
+export interface BossPhase {
+  hp: number
+  time: number
+  safe: number[]
+  orange: number
+  red: number[]
+  block?: number[] // seconds between screen blocks
+}
+
+export interface BossDef {
+  id: string
+  name: string
+  music: 'noyah'
+  bpm: number
+  offset: number
+  damage: number
+  heal: number
+  phases: BossPhase[]
+}
+
+export const defineBoss = (d: BossDef) => d
 export const defineItem = (d: ItemDef) => d
 export const defineHelper = (d: HelperDef) => d
 export const defineUpgrade = (d: UpgradeDef) => d
@@ -155,6 +179,8 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 - `const upgrades = load<UpgradeDef>(import.meta.glob('../data/upgrades/*.ts', { eager: true }))`
 - `const achievements = load<AchievementDef>(`
 - `const events = load<EventDef>(import.meta.glob('../data/events/*.ts', { eager: true }))`
+- `interface PlaceDef`
+- `const places = load<PlaceDef>(import.meta.glob('../data/places/*.ts', { eager: true }))`
 - `const characters = Object.values(`
 - `const itemById = (id: string) => items.find((i) => i.id === id)`
 - `const helperById = (id: string) => helpers.find((h) => h.id === id)`
@@ -170,6 +196,9 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 - `interface EventDef`
 - `interface CharacterDef`
 - `const defineCharacter = (d: CharacterDef) => d`
+- `interface BossPhase`
+- `interface BossDef`
+- `const defineBoss = (d: BossDef) => d`
 - `const defineItem = (d: ItemDef) => d`
 - `const defineHelper = (d: HelperDef) => d`
 - `const defineUpgrade = (d: UpgradeDef) => d`
@@ -213,6 +242,12 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 - `function clamp(n: number): number`
 - `function fmtRate(n: number): string`
 
+**src/core\orient.ts**
+- `async function syncOrientation()`
+- `function askLandscape(then: () => void)`
+- `function fightNotice(): Promise<void>`
+- `function mountOrientation()`
+
 **src/core\save.ts**
 - `const SAVE_KEY = 'ffts2-save'`
 - `function hasSave(): boolean`
@@ -233,6 +268,9 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 - `function spend(amount: number): boolean`
 
 **src/core\story.ts**
+- `const placeOpen = (p: PlaceDef) =>`
+- `function playPlace(p: PlaceDef)`
+- `function enterHub()`
 - `function startEvent(id: string)`
 - `function mountStory()`
 
@@ -248,6 +286,9 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 - `function gameImg(src: string | undefined, label: string, cls = ''): HTMLElement`
 - `const clear = (el: HTMLElement) => el.replaceChildren()`
 
+**src/ui\hub.ts**
+- `function mountHub(screen: HTMLElement)`
+
 **src/ui\hud.ts**
 - `interface HudActions`
 - `function mountHud(parent: HTMLElement, actions: HudActions)`
@@ -256,7 +297,7 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 - `function showNotFound()`
 
 **src/ui\phone.ts**
-- `type PhoneTab = 'events' | 'achievements' | 'settings'`
+- `type PhoneTab = 'events' | 'achievements' | 'settings' | 'act'`
 - `function mountPhone(): { open: (tab?: PhoneTab) => void }`
 
 **src/ui\sheets.ts**
@@ -285,8 +326,8 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 
 ### Layers (src/layers)
 
-**src/layers\fight.ts**
-- `function playFightPlaceholder(): Promise<boolean>`
+**src/layers\boss.ts**
+- `function playBoss(boss: BossDef): Promise<boolean>`
 
 **src/layers\vn.ts**
 - `const scripts = new Map(`
@@ -306,9 +347,9 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 `bus.on(name, fn)` returns an unsubscribe function, `bus.emit(name, data?)`. Names and where they appear:
 
 - `bought`: core/game.ts
-- `change`: core/save.ts, core/state.ts, core/story.ts, debug/debug.ts, main.ts, ui/hud.ts, ui/phone.ts, ui/shop.ts, ui/toolbar.ts
+- `change`: core/orient.ts, core/save.ts, core/state.ts, core/story.ts, debug/debug.ts, main.ts, ui/hub.ts, ui/hud.ts, ui/phone.ts, ui/shop.ts, ui/stage.ts, ui/toolbar.ts
 - `encounter`: core/game.ts, core/story.ts, debug/debug.ts
-- `layers`: core/layers.ts, core/notifications.ts
+- `layers`: core/layers.ts, core/notifications.ts, core/orient.ts
 - `notice`: core/notifications.ts, ui/toasts.ts
 - `unread`: core/notifications.ts, ui/hud.ts
 
@@ -323,9 +364,12 @@ export const audioCfg = {
   music: {
     idle: '/sounds/idle.mp3',
     vn: '/sounds/music-vn.mp3',
+    noyah: '/sounds/music-boss-noyah.mp3',
   },
   sfx: {
     click: '/sounds/click.wav',
+    attack: '/sounds/attack.wav',
+    orange: '/sounds/orange.wav',
     buy: '/sounds/done.mp3',
     beep: '/sounds/beep.wav',
     wrong: '/sounds/wrong.mp3',
@@ -415,7 +459,7 @@ export function isAllowedPath(path: string): boolean {
 // UI text and asset paths for the clicker.
 export const ui = {
   title: 'Facty Feet Tickling Simulator',
-  version: 'v2.0.0 (build step 2)',
+  version: 'v2.0.0 (build step 3)',
   blurb: 'Tickle Facty. Buy tools. Hire helpers. See what happens.',
   images: {
     facty: '/images/characters/facty-neutral.png',
@@ -438,6 +482,7 @@ export const vn = {
   typeMs: 28, // per character
   beepEvery: 2, // beep on every 2nd non-space character
   slideMs: 400,
+  guardMs: 600, // taps are ignored until this long after the last tap on a new scene
   positions: { offleft: -25, left: 25, midleft: 30, center: 50, midright: 70, right: 75, offright: 125 },
 }
 ```
