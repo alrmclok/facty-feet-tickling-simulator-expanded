@@ -500,3 +500,10 @@ export const vn = {
 ## 10. CSS and look (src/style.css)
 
 Frutiger Aero: glossy blue buttons, frosted glass cards, a sky gradient with CSS-drawn bubbles. No image files. Variables in `:root`: `--ink --muted --accent --accent-dark --tint --line --alert --glass --gloss --gloss-border --radius --bubble-rim --bubble-hi`. Main classes: `.screen .screen-bg .hud .counter .count .unit .sub .hud-btns .stage-area .stage .stage-facty .hotspot .fx .trail .float-num .toolbar .tool (.selected .locked .poor) .btn (.ghost .on .lock .danger .small .icon-only .big) .badge .sheet (.open) .scrim .sheet-head .tabs .tab .rows .row .phone .phone-body .toasts .toast .start .nf .dbg (.collapsed)`.
+
+## Added by hand after step 4 (run tools/gen-code-doc.py to refresh the rest)
+
+- `core/orient.ts`: `syncOrientation()`, `askLandscape(then)`, `fightNotice()`, `mountOrientation()`
+- `core/story.ts`: `placeOpen(p)`, `playPlace(p)`, `enterHub()`
+- `ui/hub.ts`: `mountHub(screen)`. `data/places/*.ts`: `{ id, order, name, final? }`
+- Flags: `actTwoReached`, `landAsked`, `landscape`

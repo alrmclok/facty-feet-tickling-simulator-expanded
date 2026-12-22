@@ -491,3 +491,15 @@ No blockers for step 1. These are needed in later steps:
 - Before editing an existing file, the chat asks for that exact file instead of rewriting it from memory.
 - Each step ends with a zip of changed files and updated FFTS2 md files. The roadmap and code files are always refreshed.
 - Setup stays as built: Vite 6, TypeScript, Tailwind CSS v4, lucide, `@fontsource/open-sans`, npm, Vercel with the rewrite from section 1.
+
+## Revision 6 (Dec 22, 2026), overrides older text
+
+- Hub chapters can be played in any order. A loss stays open, a win locks it. The last place opens after all other chapters are won.
+- The phone's Act tab switches between Clicker (Act 1) and Hub once Act 2 has started.
+- On touch devices the player is asked once whether to use landscape (hub, story scenes, fights). Saying no lists the limits. It can be changed in Settings.
+- The clicker stays upright. A notice and short delay come before a fight turns the screen.
+
+### Maybe list (not decided)
+
+- More or different chapters.
+- Story changes and extra cameos. The scene files are the source for the story.

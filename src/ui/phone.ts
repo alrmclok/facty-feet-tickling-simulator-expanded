@@ -2,14 +2,15 @@ import { X } from 'lucide'
 import { audio } from '../core/audio'
 import { bus } from '../core/bus'
 import { achievements, events } from '../core/content'
-import { startEvent } from '../core/story'
+import { enterHub, startEvent } from '../core/story'
+import { syncOrientation } from '../core/orient'
 import { clearUnread } from '../core/notifications'
 import { exportSave, importSave, resetSave } from '../core/save'
 import { changed, state } from '../core/state'
 import { h, icon } from './dom'
 import { closeSheet, openSheet } from './sheets'
 
-export type PhoneTab = 'events' | 'achievements' | 'settings'
+export type PhoneTab = 'events' | 'achievements' | 'settings' | 'act'
 
 export function mountPhone(): { open: (tab?: PhoneTab) => void } {
   let tab: PhoneTab = 'events'
@@ -36,7 +37,7 @@ export function mountPhone(): { open: (tab?: PhoneTab) => void } {
     { id: 'gallery', label: 'Gallery', stub: true },
     { id: 'achievements', label: 'Achievements' },
     { id: 'settings', label: 'Settings' },
-    { id: 'act', label: 'Act', stub: true },
+    { id: 'act', label: 'Act' },
   ]
   const tabBtns = tabDefs.map((t) => {
     const b = h('button', {
@@ -78,7 +79,7 @@ export function mountPhone(): { open: (tab?: PhoneTab) => void } {
           h('div', { class: 'li-name', text: e.name }),
           h('div', { class: 'li-desc', text: e.desc }),
           h('div', { class: 'li-tag', text: st === 'done' ? 'Done' : st === 'new' ? 'New' : 'Available' }),
-          e.id === 'free-facty' && st !== 'done'
+          (e.id === 'free-facty' || e.id === 'act-two') && st !== 'done'
             ? h('button', { class: 'btn small', type: 'button', text: 'Go', onclick: () => startEvent(e.id) })
             : null,
         ),
@@ -187,6 +188,37 @@ export function mountPhone(): { open: (tab?: PhoneTab) => void } {
       file,
       msg,
     )
+    if (state.flags.actTwoReached) {
+      const box = h('input', { type: 'checkbox' })
+      box.checked = !!state.flags.landscape
+      box.addEventListener('change', () => {
+        state.flags.landscape = box.checked
+        state.flags.landAsked = true
+        changed()
+        void syncOrientation()
+      })
+      body.prepend(h('label', { class: 'set-row' }, h('span', { text: 'Landscape for Act 2, story and fights' }), box))
+    }
+  }
+
+  function renderAct() {
+    if (!state.flags.actTwoReached) {
+      body.append(h('p', { class: 'empty', text: 'Unlocks when Act 2 starts.' }))
+      return
+    }
+    const pick = (text: string, on: boolean, go: () => void) =>
+      h('button', { class: 'btn big', type: 'button', text, disabled: on, onclick: go })
+    body.append(
+      h('div', { class: 'set-group buttons' },
+        pick('Act 1: Clicker', state.baseView === 'clicker', () => {
+          state.act = 1
+          state.baseView = 'clicker'
+          changed()
+          closeSheet()
+        }),
+        pick('Act 2: Hub', state.baseView === 'hub', enterHub),
+      ),
+    )
   }
 
   function render() {
@@ -194,6 +226,7 @@ export function mountPhone(): { open: (tab?: PhoneTab) => void } {
     for (const [id, b] of tabBtns) b.classList.toggle('active', id === tab)
     if (tab === 'events') renderEvents()
     else if (tab === 'achievements') renderAchievements()
+    else if (tab === 'act') renderAct()
     else renderSettings()
   }
 

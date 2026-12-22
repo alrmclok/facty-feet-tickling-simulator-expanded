@@ -1,0 +1,28 @@
+bg hub-2
+show maau
+show facty
+facty: LOOK. he's so flat.
+show verity fadein
+verity: hi!! i'm your personal helper :) do you need help with your date?
+maau: no.
+verity: that's okay! i'll help anyway.
+hide verity fadeout
+show batter fadein
+batter: this water has not been purified.
+hide batter fadeout
+narrator: two otters, holding hands so they dont drift apart. facty goes very quiet.
+choice:
+option "hold out your hand. so you dont drift off":
+  facty: ..thats so cheesy.
+  maau: okay i'll put it away then
+  facty: DONT.
+  bond +1
+option "bet the left one lets go first":
+  facty: why would you say that. would YOU let go?
+  narrator: maau was too busy shoving verity away to answer.
+choiceend
+facty: i didnt think i'd feel normal again.
+maau: of course, my dear hostage.
+facty: ..what.
+maau: dear. i said dear. LOOK, jellyfish!
+end

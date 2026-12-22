@@ -13,15 +13,15 @@ Read this first. It says where the project is. Then read FFTS2-code.md (what exi
 
 ## Where we are
 
-Last updated: Dec 21, 2026 (step 3 written, needs playtest).
+Last updated: Dec 22, 2026 (step 4 written, needs playtest). The design's "Revision 6" wins over older text.
 
 | Step | What | Status |
 |---|---|---|
 | 1 | Core + clicker, new save, phone panel, notifications, start card | Done (v2.0.0) |
 | 1b | UI rework to the v1 Frutiger Aero look (full-screen stage, bottom tool carousel, glass sheets) | Done |
 | 2 | Layer manager, cutscene, VN engine, Act 1 story scenes | Done |
-| 3 | Boss engine + Noyah (with the block event) | Written, needs test |
-| 4 | Hub + 4 chapters + bond + reveal | Next |
+| 3 | Boss engine + Noyah (with the block event) | Done |
+| 4 | Hub + 4 chapters + bond + reveal | Written, needs test (short story text) |
 | 5 | Mini-game modules + EvilMaau | Not started |
 | 6 | Gallery, replay, achievements, Act 3 placeholder | Not started |
 | 7 | Polish and tuning | Not started |

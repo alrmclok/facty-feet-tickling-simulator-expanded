@@ -3,7 +3,7 @@ import { audio } from '../core/audio'
 import { bus } from '../core/bus'
 import { encounterInfo } from '../core/game'
 import { layers } from '../core/layers'
-import { startEvent } from '../core/story'
+import { enterHub, startEvent } from '../core/story'
 import noyahBoss from '../data/bosses/noyah'
 import { playBoss } from '../layers/boss'
 import { playScene, scriptErrors, scripts } from '../layers/vn'
@@ -66,6 +66,7 @@ export function mountDebug() {
       small('Boss: Noyah', () => {
         if (layers.isBase()) void playBoss(noyahBoss).then(() => audio.playMusic('idle'))
       }),
+      small('Go: Act 2', enterHub),
       small('Go: free Facty', () => startEvent('free-facty')),
     ),
   )

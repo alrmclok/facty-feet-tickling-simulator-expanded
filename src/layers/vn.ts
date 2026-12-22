@@ -36,6 +36,7 @@ export function playScene(id: string): Promise<VnResult> {
   let full = ''
   let skipping = false
   let waitingChoice = false
+  let readyAt = performance.now() + vn.guardMs // stops leftover spam taps eating line 1
 
   return new Promise((resolve) => {
     const finish = () => {
@@ -144,6 +145,10 @@ export function playScene(id: string): Promise<VnResult> {
 
     const advance = () => {
       if (waitingChoice) return
+      if (performance.now() < readyAt) {
+        readyAt = performance.now() + vn.guardMs
+        return
+      }
       if (timer) {
         window.clearInterval(timer)
         timer = 0

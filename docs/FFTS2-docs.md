@@ -227,3 +227,11 @@ Act 1 scripts are in `src/data/scenes/` (optional `public/sounds/music-vn.mp3`).
 - `src/config/encounter.ts` and `encounterActive()` decide when an encounter fires. It emits `encounter`, which `core/story.ts` turns into the Noyah scenes.
 - `src/data/events/defeat-noyah.ts` exists as a hidden event for the Events tab.
 - `src/core/layers.ts` holds the layer stack that cutscenes and fights will use. Notifications wait while a layer is open.
+
+---
+
+## Act 2 and landscape
+
+- A place = one file in `src/data/places/` plus a `.vn.txt` with the same id in `src/data/scenes/`.
+- Landscape code is in `src/core/orient.ts`. Some browsers (iPhone) cannot force it, so a "turn your phone" hint shows instead.
+- The hub is a map: each place file has x and y (percent). Background: public/images/backgrounds/hub.png. After Facty is freed the clicker shows facty-cardboard.png.
