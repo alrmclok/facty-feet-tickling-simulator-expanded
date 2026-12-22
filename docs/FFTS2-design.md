@@ -229,10 +229,10 @@ Starting numbers come from v1 (the Yohan fight) and get tuned.
 
 | | Phase 1 | Phase 2 |
 | --- | --- | --- |
-| HP | 3,000 | 5,000 |
+| HP | 3,000 | 4,000 |
 | Time limit | 40 s | 60 s |
 | Safe window | 4 to 6 s | 3 to 5 s |
-| Orange warning | 0.75 s | 0.5 s |
+| Orange warning | 1 s | 0.5 s |
 | Red (do not click) | 2 to 3 s | 2 to 3 s |
 | Rules | safe (hit), orange warning, red (clicking heals) | same cycle plus a random block event |
 | Block event | none | A screen covers the attack area. Click 3 scattered buttons to unlock attacking again. Timer keeps running. Rare (about every 8 to 12 s), tunable. |

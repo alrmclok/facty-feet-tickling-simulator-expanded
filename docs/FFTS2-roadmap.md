@@ -13,15 +13,15 @@ Read this first. It says where the project is. Then read FFTS2-code.md (what exi
 
 ## Where we are
 
-Last updated: Dec 21, 2026 (step 2 written, build not yet run).
+Last updated: Dec 21, 2026 (step 3 written, needs playtest).
 
 | Step | What | Status |
 |---|---|---|
 | 1 | Core + clicker, new save, phone panel, notifications, start card | Done (v2.0.0) |
 | 1b | UI rework to the v1 Frutiger Aero look (full-screen stage, bottom tool carousel, glass sheets) | Done |
-| 2 | Layer manager, cutscene, VN engine, Act 1 story scenes | Written, needs build and test |
-| 3 | Boss engine + Noyah (with the block event) | Next |
-| 4 | Hub + 4 chapters + bond + reveal | Not started |
+| 2 | Layer manager, cutscene, VN engine, Act 1 story scenes | Done |
+| 3 | Boss engine + Noyah (with the block event) | Written, needs test |
+| 4 | Hub + 4 chapters + bond + reveal | Next |
 | 5 | Mini-game modules + EvilMaau | Not started |
 | 6 | Gallery, replay, achievements, Act 3 placeholder | Not started |
 | 7 | Polish and tuning | Not started |
@@ -46,7 +46,7 @@ Last updated: Dec 21, 2026 (step 2 written, build not yet run).
 
 ## Stubs and known gaps
 
-- The Noyah fight is a placeholder until step 3.
+- Noyah balance and lines are untested drafts.
 - A refresh mid-story returns to the clicker with nothing from that sequence saved (loss stats come with step 3).
 - `defeat-noyah` event exists as `hidden`. The 67,000 goal event does not exist yet.
 - `notify` supports `kind: 'big'` (larger toast) but nothing uses it yet. Story pop-ups (67,000, Act 3) are still to build.

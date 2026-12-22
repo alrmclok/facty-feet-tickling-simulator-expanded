@@ -3,8 +3,9 @@
 Tree, exports, GameState, define.ts, bus events and config files are read from src/. The notes at the bottom are hand-written below."""
 import re, glob, os
 
-def read(p): return open(p).read()
-files = sorted(glob.glob('src/**/*.ts', recursive=True))
+def read(p): return open(p, encoding='utf8').read()
+def find(p, **kw): return sorted(x.replace('\\', '/') for x in glob.glob(p, **kw))
+files = find('src/**/*.ts', recursive=True)
 
 def tree():
     dirs = {}
@@ -40,7 +41,7 @@ def exports(path):
 api = ''
 for d, title in [('src/core', 'Core (src/core)'), ('src/ui', 'UI (src/ui)'), ('src/layers', 'Layers (src/layers)'), ('src/debug', 'Debug (src/debug)')]:
     api += f"\n### {title}\n"
-    for f in sorted(glob.glob(d + '/*.ts')):
+    for f in find(d + '/*.ts'):
         ex = exports(f)
         if ex: api += f"\n**{f}**\n" + '\n'.join(ex) + "\n"
 
@@ -48,13 +49,13 @@ evs = {}
 for f in files:
     for m in re.finditer(r"bus\.(?:emit|on)\('(\w+)'", read(f)): evs.setdefault(m.group(1), set()).add(f.split('/', 1)[1])
 evtxt = '\n'.join(f"- `{n}`: " + ', '.join(sorted(v)) for n, v in sorted(evs.items()))
-cfg = ''.join(f"\n**{f}**\n```ts\n{read(f).strip()}\n```\n" for f in sorted(glob.glob('src/config/*.ts')))
+cfg = ''.join(f"\n**{f}**\n```ts\n{read(f).strip()}\n```\n" for f in find('src/config/*.ts'))
 state = re.search(r'export interface GameState \{.*?\n\}', read('src/core/state.ts'), re.S).group(0)
 define = read('src/core/define.ts').strip()
 
 doc = f"""# FFTS2 code map (FFTS2-code.md)
 
-Generated from the real source by `tools/gen-code-doc.py` (current: v2.0.0, step 2). Purpose: a chat can use these names and signatures without the files being pasted. If a change needs the body of a file, ask for that exact file. Regenerate this file at the end of every step (`python3 tools/gen-code-doc.py` writes `docs/FFTS2-code.md`).
+Generated from the real source by `tools/gen-code-doc.py` (current: v2.0.0, step 3). Purpose: a chat can use these names and signatures without the files being pasted. If a change needs the body of a file, ask for that exact file. Regenerate this file at the end of every step (`python3 tools/gen-code-doc.py` writes `docs/FFTS2-code.md`).
 
 Stack: Vite 6, TypeScript (strict, noUnusedLocals), Tailwind CSS v4 (via `@tailwindcss/vite`, mostly unused; the look is hand-written CSS), `lucide` (vanilla), `@fontsource/open-sans`. No framework: DOM is built with the `h()` helper.
 
@@ -137,5 +138,5 @@ Payloads: `notice` carries a `Notice` (`kind: 'toast' | 'big'`, `title`, `text?`
 Frutiger Aero: glossy blue buttons, frosted glass cards, a sky gradient with CSS-drawn bubbles. No image files. Variables in `:root`: `--ink --muted --accent --accent-dark --tint --line --alert --glass --gloss --gloss-border --radius --bubble-rim --bubble-hi`. Main classes: `.screen .screen-bg .hud .counter .count .unit .sub .hud-btns .stage-area .stage .stage-facty .hotspot .fx .trail .float-num .toolbar .tool (.selected .locked .poor) .btn (.ghost .on .lock .danger .small .icon-only .big) .badge .sheet (.open) .scrim .sheet-head .tabs .tab .rows .row .phone .phone-body .toasts .toast .start .nf .dbg (.collapsed)`.
 """
 os.makedirs('docs', exist_ok=True)
-open('docs/FFTS2-code.md', 'w').write(doc)
+open('docs/FFTS2-code.md', 'w', encoding='utf8').write(doc)
 print('wrote docs/FFTS2-code.md', len(doc.splitlines()), 'lines')

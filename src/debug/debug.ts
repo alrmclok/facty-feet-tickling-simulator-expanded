@@ -1,7 +1,11 @@
 import { Bug } from 'lucide'
+import { audio } from '../core/audio'
 import { bus } from '../core/bus'
 import { encounterInfo } from '../core/game'
+import { layers } from '../core/layers'
 import { startEvent } from '../core/story'
+import noyahBoss from '../data/bosses/noyah'
+import { playBoss } from '../layers/boss'
 import { playScene, scriptErrors, scripts } from '../layers/vn'
 import { resetSave } from '../core/save'
 import { addClicks, changed, state } from '../core/state'
@@ -59,6 +63,9 @@ export function mountDebug() {
       'div',
       { class: 'dbg-row' },
       small('Check scripts', () => (info.textContent = scriptErrors().join(' | ') || 'All scripts OK')),
+      small('Boss: Noyah', () => {
+        if (layers.isBase()) void playBoss(noyahBoss).then(() => audio.playMusic('idle'))
+      }),
       small('Go: free Facty', () => startEvent('free-facty')),
     ),
   )

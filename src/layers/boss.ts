@@ -1,0 +1,182 @@
+import { audio } from '../core/audio'
+import type { BossDef } from '../core/define'
+import { layers } from '../core/layers'
+import { changed, state } from '../core/state'
+import { noyahLines as lines } from '../data/lines/noyah'
+import { gameImg, h } from '../ui/dom'
+
+type Mode = 'intro' | 'safe' | 'orange' | 'red'
+
+const rand = ([a, b]: number[]) => a + Math.random() * (b - a)
+const pick = (list: string[]) => list[Math.floor(Math.random() * list.length)]
+const LABEL = { intro: 'Get ready', safe: 'TAP!', orange: 'Careful..', red: 'DO NOT TAP' }
+
+/** Runs a boss fight. Resolves true on a win. */
+export function playBoss(boss: BossDef): Promise<boolean> {
+  const debug = new URLSearchParams(location.search).has('debug')
+  const title = h('div', { class: 'boss-name' })
+  const fill = h('div', { class: 'boss-fill' })
+  const stats = h('div', { class: 'boss-stats' })
+  const need = h('div', { class: 'boss-need' })
+  const say = h('div', { class: 'boss-say' })
+  const status = h('div', { class: 'boss-status', 'aria-live': 'polite' })
+  const target = h(
+    'button',
+    { class: 'boss-target', type: 'button', 'aria-label': 'Attack ' + boss.name },
+    h('div', { class: 'boss-bop' }, gameImg(`/images/characters/${boss.id}.png`, boss.name, 'boss-img')),
+  )
+  const blocker = h('div', { class: 'boss-block' })
+  const arena = h('div', { class: 'boss-arena' }, target, blocker)
+  const root = h(
+    'div',
+    { class: 'boss' },
+    h('div', { class: 'boss-spikes' }),
+    h('div', { class: 'boss-top' }, title, h('div', { class: 'boss-bar' }, fill), stats, need),
+    say,
+    arena,
+    status,
+  )
+  root.style.setProperty('--beat', 60 / boss.bpm + 's')
+  root.style.setProperty('--offset', boss.offset + 's')
+
+  return new Promise((resolve) => {
+    let index = 0
+    let hp = 0
+    let mode: Mode = 'intro'
+    let modeEnd = 0
+    let phaseEnd = 0
+    let blockAt = Infinity
+    let blocked = 0 // buttons still to press
+    let wrong = 0
+    const started = performance.now()
+    const now = () => performance.now() / 1000
+    const phase = () => boss.phases[index]
+
+    const setMode = (m: Mode, seconds: number) => {
+      mode = m
+      modeEnd = now() + seconds
+      root.dataset.mode = m
+      status.textContent = LABEL[m]
+      if (m === 'orange') {
+        audio.playSfx('orange')
+        say.textContent = pick(lines.orange)
+      }
+      if (m === 'red') say.textContent = pick(lines.red)
+      if (m === 'safe') say.textContent = ''
+    }
+
+    const startPhase = (i: number) => {
+      index = i
+      hp = phase().hp
+      wrong = 0
+      blocked = 0
+      blocker.replaceChildren()
+      blocker.classList.remove('on')
+      root.classList.toggle('p2', i > 0)
+      title.textContent = `${boss.name} | Phase ${i + 1}`
+      setMode('intro', 2)
+      say.textContent = pick(i ? lines.phase2 : lines.start)
+      phaseEnd = modeEnd + phase().time
+      const block = phase().block
+      blockAt = block ? modeEnd + rand(block) : Infinity
+    }
+
+    const finish = (won: boolean) => {
+      window.clearInterval(timer)
+      if (won) {
+        state.stats.wins += 1
+        const secs = Math.round((performance.now() - started) / 100) / 10
+        const best = state.stats.bestTimes[boss.id]
+        if (!best || secs < best) state.stats.bestTimes[boss.id] = secs
+      }
+      if (!state.gallery.includes('boss-' + boss.id)) state.gallery.push('boss-' + boss.id)
+      root.remove()
+      layers.setBossLive(false)
+      layers.pop()
+      changed()
+      resolve(won)
+    }
+
+    const clearPhase = () => {
+      if (!wrong) state.stats.perfectPhases += 1
+      if (index + 1 < boss.phases.length) startPhase(index + 1)
+      else finish(true)
+    }
+
+    const block = () => {
+      blocked = 3
+      say.textContent = pick(lines.block)
+      blocker.classList.add('on')
+      // one button per horizontal third, so they never overlap
+      for (let i = 0; i < 3; i++) {
+        const b = h('button', { class: 'btn', type: 'button', text: 'Unlock' })
+        b.style.left = 4 + i * 32 + rand([0, 4]) + '%'
+        b.style.top = rand([8, 75]) + '%'
+        b.onclick = () => {
+          b.remove()
+          if (--blocked) return
+          blocker.classList.remove('on')
+          const next = phase().block
+          blockAt = next ? now() + rand(next) : Infinity
+        }
+        blocker.append(b)
+      }
+    }
+
+    const attack = () => {
+      if (mode === 'intro' || blocked) return
+      if (mode === 'red') {
+        hp = Math.min(phase().hp, hp + boss.heal)
+        wrong += 1
+        state.stats.wrongAttacks += 1
+        audio.playSfx('wrong')
+        say.textContent = pick(lines.healed)
+      } else {
+        hp = Math.max(0, hp - boss.damage)
+        audio.playSfx('attack')
+        target.classList.remove('hit')
+        void target.offsetWidth
+        target.classList.add('hit')
+        if (hp === 0) clearPhase()
+      }
+    }
+
+    const tick = () => {
+      const t = now()
+      if (mode !== 'intro' && t >= phaseEnd) return finish(false)
+      if (t >= modeEnd) {
+        const p = phase()
+        if (mode === 'safe') setMode('orange', p.orange)
+        else if (mode === 'orange') setMode('red', rand(p.red))
+        else setMode('safe', rand(p.safe))
+      }
+      if (mode === 'safe' && !blocked && t >= blockAt) block()
+      const left = Math.max(0, mode === 'intro' ? phase().time : phaseEnd - t)
+      fill.style.width = (hp / phase().hp) * 100 + '%'
+      stats.textContent = `HP ${hp} | ${left.toFixed(1)} s`
+      if (debug) {
+        const p = phase()
+        const avg = (r: number[]) => (r[0] + r[1]) / 2
+        const open = (avg(p.safe) + p.orange) / (avg(p.safe) + p.orange + avg(p.red))
+        need.textContent = `needs ${(hp / boss.damage / Math.max(1, left * open)).toFixed(1)} taps/s`
+      }
+    }
+
+    target.addEventListener('pointerdown', attack)
+    target.addEventListener('click', (e) => e.detail === 0 && attack()) // keyboard
+    if (debug) {
+      const skip = (text: string, fn: () => void) => h('button', { class: 'btn ghost small', type: 'button', text, onclick: fn })
+      root.append(h('div', { class: 'boss-debug' }, skip('Clear phase', clearPhase), skip('Lose', () => finish(false))))
+    }
+
+    state.stats.attempts += 1
+    changed()
+    layers.setBossLive(true)
+    layers.push('boss')
+    document.body.append(root)
+    audio.playMusic(boss.music)
+    const timer = window.setInterval(tick, 50)
+    startPhase(0)
+    tick()
+  })
+}

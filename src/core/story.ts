@@ -1,5 +1,6 @@
 import { economy } from '../config/economy'
-import { playFightPlaceholder } from '../layers/fight'
+import noyahBoss from '../data/bosses/noyah'
+import { playBoss } from '../layers/boss'
 import { playScene } from '../layers/vn'
 import { closeSheet } from '../ui/sheets'
 import { audio } from './audio'
@@ -38,7 +39,7 @@ const noyah = () =>
   run(async () => {
     await playScene('act1-alarm')
     await playScene('act1-shaded')
-    if (await playFightPlaceholder()) {
+    if (await playBoss(noyahBoss)) {
       await playScene('noyah-win')
       state.flags.noyahBeaten = true
       state.events['defeat-noyah'] = 'done'

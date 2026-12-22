@@ -1,6 +1,6 @@
 # FFTS2 code map (FFTS2-code.md)
 
-Generated from the real source by `tools/gen-code-doc.py` (current: v2.0.0, step 2; updated by hand, rerun the script). Purpose: a chat can use these names and signatures without the files being pasted. If a change needs the body of a file, ask for that exact file. Regenerate this file at the end of every step (`python3 tools/gen-code-doc.py` writes `docs/FFTS2-code.md`).
+Generated from the real source by `tools/gen-code-doc.py` (current: v2.0.0, step 3). Purpose: a chat can use these names and signatures without the files being pasted. If a change needs the body of a file, ask for that exact file. Regenerate this file at the end of every step (`python3 tools/gen-code-doc.py` writes `docs/FFTS2-code.md`).
 
 Stack: Vite 6, TypeScript (strict, noUnusedLocals), Tailwind CSS v4 (via `@tailwindcss/vite`, mostly unused; the look is hand-written CSS), `lucide` (vanilla), `@fontsource/open-sans`. No framework: DOM is built with the `h()` helper.
 
@@ -8,14 +8,18 @@ Stack: Vite 6, TypeScript (strict, noUnusedLocals), Tailwind CSS v4 (via `@tailw
 
 ```
 src/  main.ts
-src/config/  audio.ts, economy.ts, encounter.ts, hotspot.ts, paths.ts, ui.ts
-src/core/  audio.ts, bus.ts, content.ts, define.ts, game.ts, layers.ts, notifications.ts, numberFormat.ts, save.ts, state.ts
-src/data/achievements/  (6 files, one entry each): first-tickle, foot-fanatic, owned-everything, six-seven, tickle-legend, warming-up
-src/data/events/  (1 files, one entry each): defeat-noyah
+src/config/  audio.ts, economy.ts, encounter.ts, hotspot.ts, paths.ts, ui.ts, vn.ts
+src/core/  audio.ts, bus.ts, content.ts, define.ts, game.ts, layers.ts, notifications.ts, numberFormat.ts, save.ts, state.ts, story.ts, vnParse.ts
+src/data/achievements/  (8 files, one entry each): beat-noyah, first-tickle, foot-fanatic, owned-everything, perfect-phase, six-seven, tickle-legend, warming-up
+src/data/bosses/  (1 files, one entry each): noyah
+src/data/characters/  (5 files, one entry each): facty, maau, noyah, shaded, yohan
+src/data/events/  (2 files, one entry each): defeat-noyah, free-facty
 src/data/helpers/  (5 files, one entry each): cardboard-facty, glove-crew, helper-hands, mothership-crew, roomba-pal
 src/data/items/  (19 files, one entry each): angry-roomba, ashley-bat, ashwagandha, autoclicker-usb, boop, brush, deaths-scythe, feather, grass, judge-paw, lightbulb, mothership-beam, none, purification, red-rose, six-seven, spaghetti-fork, yohan-scarf, zacharie-mask
+src/data/lines/  (1 files, one entry each): noyah
 src/data/upgrades/  (1 files, one entry each): click-modifier
 src/debug/  debug.ts
+src/layers/  boss.ts, vn.ts
 src/ui/  dom.ts, hud.ts, notFound.ts, phone.ts, sheets.ts, shop.ts, stage.ts, start.ts, toasts.ts, toolbar.ts, visible.ts
 src/style.css, index.html, vite.config.ts, vercel.json, tsconfig.json, package.json, tools/gen-code-doc.py
 ```
@@ -121,6 +125,34 @@ export interface EventDef {
   initial: EventStatus
 }
 
+export interface CharacterDef {
+  id: string
+  name: string
+  slot: 'left' | 'center' | 'right'
+}
+
+export const defineCharacter = (d: CharacterDef) => d
+export interface BossPhase {
+  hp: number
+  time: number
+  safe: number[]
+  orange: number
+  red: number[]
+  block?: number[] // seconds between screen blocks
+}
+
+export interface BossDef {
+  id: string
+  name: string
+  music: 'noyah'
+  bpm: number
+  offset: number
+  damage: number
+  heal: number
+  phases: BossPhase[]
+}
+
+export const defineBoss = (d: BossDef) => d
 export const defineItem = (d: ItemDef) => d
 export const defineHelper = (d: HelperDef) => d
 export const defineUpgrade = (d: UpgradeDef) => d
@@ -135,7 +167,7 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 ### Core (src/core)
 
 **src/core/audio.ts**
-- `audio` object: `unlock()`, `playSfx(key: keyof typeof audioCfg.sfx)`, `playMusic(key: keyof typeof audioCfg.music)`, `refreshVolume()`
+- `audio` object: `unlock()`, `playSfx(key: keyof typeof audioCfg.sfx, rate = 1)`, `playMusic(key: keyof typeof audioCfg.music)`, `refreshVolume()`
 
 **src/core/bus.ts**
 - `bus` object: `on(name: string, fn: Fn)`, `emit(name: string, data?: unknown)`
@@ -146,6 +178,7 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 - `const upgrades = load<UpgradeDef>(import.meta.glob('../data/upgrades/*.ts', { eager: true }))`
 - `const achievements = load<AchievementDef>(`
 - `const events = load<EventDef>(import.meta.glob('../data/events/*.ts', { eager: true }))`
+- `const characters = Object.values(`
 - `const itemById = (id: string) => items.find((i) => i.id === id)`
 - `const helperById = (id: string) => helpers.find((h) => h.id === id)`
 - `const modifierUpgrade = upgrades.find((u) => u.id === 'click-modifier')`
@@ -158,6 +191,11 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 - `interface AchievementDef`
 - `type EventStatus = 'hidden' | 'new' | 'available' | 'done'`
 - `interface EventDef`
+- `interface CharacterDef`
+- `const defineCharacter = (d: CharacterDef) => d`
+- `interface BossPhase`
+- `interface BossDef`
+- `const defineBoss = (d: BossDef) => d`
 - `const defineItem = (d: ItemDef) => d`
 - `const defineHelper = (d: HelperDef) => d`
 - `const defineUpgrade = (d: UpgradeDef) => d`
@@ -220,6 +258,14 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 - `function addClicks(amount: number)`
 - `function spend(amount: number): boolean`
 
+**src/core/story.ts**
+- `function startEvent(id: string)`
+- `function mountStory()`
+
+**src/core/vnParse.ts**
+- `type Cmd =`
+- `function parseScript(file: string, src: string, known: string[])`
+
 ### UI (src/ui)
 
 **src/ui/dom.ts**
@@ -263,6 +309,17 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 **src/ui/visible.ts**
 - `function visible<T extends { id: string }>(all: T[], owned: string[]): T[]`
 
+### Layers (src/layers)
+
+**src/layers/boss.ts**
+- `function playBoss(boss: BossDef): Promise<boolean>`
+
+**src/layers/vn.ts**
+- `const scripts = new Map(`
+- `const scriptErrors = () => [...scripts.values()].flatMap((s) => s.errors)`
+- `type VnResult = { result: 'win' | 'lose' | null; bond: boolean }`
+- `function playScene(id: string): Promise<VnResult>`
+
 ### Debug (src/debug)
 
 **src/debug/debug.ts**
@@ -270,24 +327,13 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 
 `src/ui/dom.ts` also exports `h(tag, props = {}, ...kids)`: element builder. Props: `class`, `text`, `on<event>` handlers, anything else becomes an attribute. Kids are Nodes or strings (null/false skipped).
 
-### Added in step 2
-
-- `core/vnParse.ts`: `parseScript(file, src, knownCharacters) -> { code, errors }`
-- `core/story.ts`: `mountStory()`, `startEvent(id)`
-- `layers/vn.ts`: `scripts`, `scriptErrors()`, `playScene(id): Promise<{ result, bond }>`
-- `layers/fight.ts`: `playFightPlaceholder(): Promise<boolean>`
-- `core/content.ts`: `characters`. `core/define.ts`: `CharacterDef`, `defineCharacter`
-- `audio.playSfx(key, rate = 1)`, `audioCfg.music.vn`, `config/vn.ts`
-- Data: `data/characters/*`, `data/events/free-facty.ts`, `data/scenes/*.vn.txt`
-- Flags: `noyahBeaten`, `goalReached`, `factyFreed`
-
 ## 6. Event bus (src/core/bus.ts)
 
 `bus.on(name, fn)` returns an unsubscribe function, `bus.emit(name, data?)`. Names and where they appear:
 
 - `bought`: core/game.ts
-- `change`: core/save.ts, core/state.ts, debug/debug.ts, main.ts, ui/hud.ts, ui/phone.ts, ui/shop.ts, ui/toolbar.ts
-- `encounter`: core/game.ts, debug/debug.ts
+- `change`: core/save.ts, core/state.ts, core/story.ts, debug/debug.ts, main.ts, ui/hud.ts, ui/phone.ts, ui/shop.ts, ui/toolbar.ts
+- `encounter`: core/game.ts, core/story.ts, debug/debug.ts
 - `layers`: core/layers.ts, core/notifications.ts
 - `notice`: core/notifications.ts, ui/toasts.ts
 - `unread`: core/notifications.ts, ui/hud.ts
@@ -302,9 +348,13 @@ Payloads: `notice` carries a `Notice` (`kind: 'toast' | 'big'`, `title`, `text?`
 export const audioCfg = {
   music: {
     idle: '/sounds/idle.mp3',
+    vn: '/sounds/music-vn.mp3',
+    noyah: '/sounds/music-boss-noyah.mp3',
   },
   sfx: {
     click: '/sounds/click.wav',
+    attack: '/sounds/attack.wav',
+    orange: '/sounds/orange.wav',
     buy: '/sounds/done.mp3',
     beep: '/sounds/beep.wav',
     wrong: '/sounds/wrong.mp3',
@@ -358,10 +408,10 @@ export const encounter = {
 // Values are percent of the Facty stage: left/top are the top-left corner,
 // width and height are the size. v1 values carried over (left 31, top 50, width 95).
 export const hotspot = {
-  left: 31,
-  top: 50,
-  width: 95,
-  height: 30,
+  left: 32,
+  top: 55,
+  width: 55,
+  height: 55,
 }
 ```
 
@@ -394,7 +444,7 @@ export function isAllowedPath(path: string): boolean {
 // UI text and asset paths for the clicker.
 export const ui = {
   title: 'Facty Feet Tickling Simulator',
-  version: 'v2.0.0 (build step 1)',
+  version: 'v2.0.0 (build step 3)',
   blurb: 'Tickle Facty. Buy tools. Hire helpers. See what happens.',
   images: {
     facty: '/images/characters/facty-neutral.png',
@@ -408,6 +458,16 @@ export const ui = {
   },
   toastMs: 3500,
   maxToasts: 3,
+}
+```
+
+**src/config/vn.ts**
+```ts
+export const vn = {
+  typeMs: 28, // per character
+  beepEvery: 2, // beep on every 2nd non-space character
+  slideMs: 400,
+  positions: { offleft: -25, left: 25, midleft: 30, center: 50, midright: 70, right: 75, offright: 125 },
 }
 ```
 

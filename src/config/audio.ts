@@ -3,9 +3,12 @@ export const audioCfg = {
   music: {
     idle: '/sounds/idle.mp3',
     vn: '/sounds/music-vn.mp3',
+    noyah: '/sounds/music-boss-noyah.mp3',
   },
   sfx: {
     click: '/sounds/click.wav',
+    attack: '/sounds/attack.wav',
+    orange: '/sounds/orange.wav',
     buy: '/sounds/done.mp3',
     beep: '/sounds/beep.wav',
     wrong: '/sounds/wrong.mp3',
