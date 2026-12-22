@@ -4,7 +4,7 @@ Tree, exports, GameState, define.ts, bus events and config files are read from s
 import re, glob, os
 
 def read(p): return open(p).read()
-files = sorted(glob.glob('src/**/*.ts', recursive=True))
+files = sorted(p.replace('\\', '/') for p in glob.glob('src/**/*.ts', recursive=True))
 
 def tree():
     dirs = {}

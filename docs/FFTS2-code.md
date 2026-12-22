@@ -1,6 +1,6 @@
 # FFTS2 code map (FFTS2-code.md)
 
-Generated from the real source by `tools/gen-code-doc.py` (current: v2.0.0, step 2; updated by hand, rerun the script). Purpose: a chat can use these names and signatures without the files being pasted. If a change needs the body of a file, ask for that exact file. Regenerate this file at the end of every step (`python3 tools/gen-code-doc.py` writes `docs/FFTS2-code.md`).
+Generated from the real source by `tools/gen-code-doc.py` (current: v2.0.0, step 2). Purpose: a chat can use these names and signatures without the files being pasted. If a change needs the body of a file, ask for that exact file. Regenerate this file at the end of every step (`python3 tools/gen-code-doc.py` writes `docs/FFTS2-code.md`).
 
 Stack: Vite 6, TypeScript (strict, noUnusedLocals), Tailwind CSS v4 (via `@tailwindcss/vite`, mostly unused; the look is hand-written CSS), `lucide` (vanilla), `@fontsource/open-sans`. No framework: DOM is built with the `h()` helper.
 
@@ -8,14 +8,16 @@ Stack: Vite 6, TypeScript (strict, noUnusedLocals), Tailwind CSS v4 (via `@tailw
 
 ```
 src/  main.ts
-src/config/  audio.ts, economy.ts, encounter.ts, hotspot.ts, paths.ts, ui.ts
-src/core/  audio.ts, bus.ts, content.ts, define.ts, game.ts, layers.ts, notifications.ts, numberFormat.ts, save.ts, state.ts
+src/config/  audio.ts, economy.ts, encounter.ts, hotspot.ts, paths.ts, ui.ts, vn.ts
+src/core/  audio.ts, bus.ts, content.ts, define.ts, game.ts, layers.ts, notifications.ts, numberFormat.ts, save.ts, state.ts, story.ts, vnParse.ts
 src/data/achievements/  (6 files, one entry each): first-tickle, foot-fanatic, owned-everything, six-seven, tickle-legend, warming-up
-src/data/events/  (1 files, one entry each): defeat-noyah
+src/data/characters/  (5 files, one entry each): facty, maau, noyah, shaded, yohan
+src/data/events/  (2 files, one entry each): defeat-noyah, free-facty
 src/data/helpers/  (5 files, one entry each): cardboard-facty, glove-crew, helper-hands, mothership-crew, roomba-pal
 src/data/items/  (19 files, one entry each): angry-roomba, ashley-bat, ashwagandha, autoclicker-usb, boop, brush, deaths-scythe, feather, grass, judge-paw, lightbulb, mothership-beam, none, purification, red-rose, six-seven, spaghetti-fork, yohan-scarf, zacharie-mask
 src/data/upgrades/  (1 files, one entry each): click-modifier
 src/debug/  debug.ts
+src/layers/  fight.ts, vn.ts
 src/ui/  dom.ts, hud.ts, notFound.ts, phone.ts, sheets.ts, shop.ts, stage.ts, start.ts, toasts.ts, toolbar.ts, visible.ts
 src/style.css, index.html, vite.config.ts, vercel.json, tsconfig.json, package.json, tools/gen-code-doc.py
 ```
@@ -121,6 +123,13 @@ export interface EventDef {
   initial: EventStatus
 }
 
+export interface CharacterDef {
+  id: string
+  name: string
+  slot: 'left' | 'center' | 'right'
+}
+
+export const defineCharacter = (d: CharacterDef) => d
 export const defineItem = (d: ItemDef) => d
 export const defineHelper = (d: HelperDef) => d
 export const defineUpgrade = (d: UpgradeDef) => d
@@ -134,23 +143,24 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 
 ### Core (src/core)
 
-**src/core/audio.ts**
-- `audio` object: `unlock()`, `playSfx(key: keyof typeof audioCfg.sfx)`, `playMusic(key: keyof typeof audioCfg.music)`, `refreshVolume()`
+**src/core\audio.ts**
+- `audio` object: `unlock()`, `playSfx(key: keyof typeof audioCfg.sfx, rate = 1)`, `playMusic(key: keyof typeof audioCfg.music)`, `refreshVolume()`
 
-**src/core/bus.ts**
+**src/core\bus.ts**
 - `bus` object: `on(name: string, fn: Fn)`, `emit(name: string, data?: unknown)`
 
-**src/core/content.ts**
+**src/core\content.ts**
 - `const items = load<ItemDef>(import.meta.glob('../data/items/*.ts', { eager: true }))`
 - `const helpers = load<HelperDef>(import.meta.glob('../data/helpers/*.ts', { eager: true }))`
 - `const upgrades = load<UpgradeDef>(import.meta.glob('../data/upgrades/*.ts', { eager: true }))`
 - `const achievements = load<AchievementDef>(`
 - `const events = load<EventDef>(import.meta.glob('../data/events/*.ts', { eager: true }))`
+- `const characters = Object.values(`
 - `const itemById = (id: string) => items.find((i) => i.id === id)`
 - `const helperById = (id: string) => helpers.find((h) => h.id === id)`
 - `const modifierUpgrade = upgrades.find((u) => u.id === 'click-modifier')`
 
-**src/core/define.ts**
+**src/core\define.ts**
 - `type Tier = 'early' | 'grind' | 'post'`
 - `interface ItemDef`
 - `interface HelperDef`
@@ -158,13 +168,15 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 - `interface AchievementDef`
 - `type EventStatus = 'hidden' | 'new' | 'available' | 'done'`
 - `interface EventDef`
+- `interface CharacterDef`
+- `const defineCharacter = (d: CharacterDef) => d`
 - `const defineItem = (d: ItemDef) => d`
 - `const defineHelper = (d: HelperDef) => d`
 - `const defineUpgrade = (d: UpgradeDef) => d`
 - `const defineAchievement = (d: AchievementDef) => d`
 - `const defineEvent = (d: EventDef) => d`
 
-**src/core/game.ts**
+**src/core\game.ts**
 - `const modifierMult = () =>`
 - `const toolPower = () => itemById(state.equipped)?.power ?? 1`
 - `const clickValue = () => toolPower() * modifierMult()`
@@ -187,21 +199,21 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 - `const totalBuyableTools = () => items.filter((i) => i.id !== 'none').length`
 - `const totalHelpers = () => helpers.length`
 
-**src/core/layers.ts**
+**src/core\layers.ts**
 - `layers` object: `push(name: string)`, `pop()`, `setBossLive(on: boolean)`, `setVnLive(on: boolean)`, `consumeRefreshFlags()`
 
-**src/core/notifications.ts**
+**src/core\notifications.ts**
 - `interface Notice`
 - `function notify(n: Notice)`
 - `const unreadCount = () => unread`
 - `function clearUnread()`
 
-**src/core/numberFormat.ts**
+**src/core\numberFormat.ts**
 - `function fmt(n: number): string`
 - `function clamp(n: number): number`
 - `function fmtRate(n: number): string`
 
-**src/core/save.ts**
+**src/core\save.ts**
 - `const SAVE_KEY = 'ffts2-save'`
 - `function hasSave(): boolean`
 - `function loadSave(): boolean`
@@ -211,7 +223,7 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 - `function importSave(text: string): boolean`
 - `function startAutosave()`
 
-**src/core/state.ts**
+**src/core\state.ts**
 - `const SAVE_VERSION = 1`
 - `function freshState(): GameState`
 - `let state: GameState = freshState()`
@@ -220,74 +232,82 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 - `function addClicks(amount: number)`
 - `function spend(amount: number): boolean`
 
+**src/core\story.ts**
+- `function startEvent(id: string)`
+- `function mountStory()`
+
+**src/core\vnParse.ts**
+- `type Cmd =`
+- `function parseScript(file: string, src: string, known: string[])`
+
 ### UI (src/ui)
 
-**src/ui/dom.ts**
+**src/ui\dom.ts**
 - `function h<K extends keyof HTMLElementTagNameMap>(`
 - `function icon(node: IconNode, size = 18): SVGElement`
 - `function gameImg(src: string | undefined, label: string, cls = ''): HTMLElement`
 - `const clear = (el: HTMLElement) => el.replaceChildren()`
 
-**src/ui/hud.ts**
+**src/ui\hud.ts**
 - `interface HudActions`
 - `function mountHud(parent: HTMLElement, actions: HudActions)`
 
-**src/ui/notFound.ts**
+**src/ui\notFound.ts**
 - `function showNotFound()`
 
-**src/ui/phone.ts**
+**src/ui\phone.ts**
 - `type PhoneTab = 'events' | 'achievements' | 'settings'`
 - `function mountPhone(): { open: (tab?: PhoneTab) => void }`
 
-**src/ui/sheets.ts**
+**src/ui\sheets.ts**
 - `function initSheets()`
 - `function openSheet(el: HTMLElement)`
 - `function closeSheet()`
 
-**src/ui/shop.ts**
+**src/ui\shop.ts**
 - `function mountShop(): { open: () => void }`
 
-**src/ui/stage.ts**
+**src/ui\stage.ts**
 - `function mountStage(parent: HTMLElement)`
 - `function mountBackdrop(parent: HTMLElement)`
 
-**src/ui/start.ts**
+**src/ui\start.ts**
 - `function showStart(): Promise<void>`
 
-**src/ui/toasts.ts**
+**src/ui\toasts.ts**
 - `function mountToasts()`
 
-**src/ui/toolbar.ts**
+**src/ui\toolbar.ts**
 - `function mountToolbar(parent: HTMLElement)`
 
-**src/ui/visible.ts**
+**src/ui\visible.ts**
 - `function visible<T extends { id: string }>(all: T[], owned: string[]): T[]`
+
+### Layers (src/layers)
+
+**src/layers\fight.ts**
+- `function playFightPlaceholder(): Promise<boolean>`
+
+**src/layers\vn.ts**
+- `const scripts = new Map(`
+- `const scriptErrors = () => [...scripts.values()].flatMap((s) => s.errors)`
+- `type VnResult = { result: 'win' | 'lose' | null; bond: boolean }`
+- `function playScene(id: string): Promise<VnResult>`
 
 ### Debug (src/debug)
 
-**src/debug/debug.ts**
+**src/debug\debug.ts**
 - `function mountDebug()`
 
 `src/ui/dom.ts` also exports `h(tag, props = {}, ...kids)`: element builder. Props: `class`, `text`, `on<event>` handlers, anything else becomes an attribute. Kids are Nodes or strings (null/false skipped).
-
-### Added in step 2
-
-- `core/vnParse.ts`: `parseScript(file, src, knownCharacters) -> { code, errors }`
-- `core/story.ts`: `mountStory()`, `startEvent(id)`
-- `layers/vn.ts`: `scripts`, `scriptErrors()`, `playScene(id): Promise<{ result, bond }>`
-- `layers/fight.ts`: `playFightPlaceholder(): Promise<boolean>`
-- `core/content.ts`: `characters`. `core/define.ts`: `CharacterDef`, `defineCharacter`
-- `audio.playSfx(key, rate = 1)`, `audioCfg.music.vn`, `config/vn.ts`
-- Data: `data/characters/*`, `data/events/free-facty.ts`, `data/scenes/*.vn.txt`
-- Flags: `noyahBeaten`, `goalReached`, `factyFreed`
 
 ## 6. Event bus (src/core/bus.ts)
 
 `bus.on(name, fn)` returns an unsubscribe function, `bus.emit(name, data?)`. Names and where they appear:
 
 - `bought`: core/game.ts
-- `change`: core/save.ts, core/state.ts, debug/debug.ts, main.ts, ui/hud.ts, ui/phone.ts, ui/shop.ts, ui/toolbar.ts
-- `encounter`: core/game.ts, debug/debug.ts
+- `change`: core/save.ts, core/state.ts, core/story.ts, debug/debug.ts, main.ts, ui/hud.ts, ui/phone.ts, ui/shop.ts, ui/toolbar.ts
+- `encounter`: core/game.ts, core/story.ts, debug/debug.ts
 - `layers`: core/layers.ts, core/notifications.ts
 - `notice`: core/notifications.ts, ui/toasts.ts
 - `unread`: core/notifications.ts, ui/hud.ts
@@ -296,12 +316,13 @@ Payloads: `notice` carries a `Notice` (`kind: 'toast' | 'big'`, `title`, `text?`
 
 ## 7. Config files (all values are current)
 
-**src/config/audio.ts**
+**src/config\audio.ts**
 ```ts
 // Audio files. All optional: a missing file is silently skipped.
 export const audioCfg = {
   music: {
     idle: '/sounds/idle.mp3',
+    vn: '/sounds/music-vn.mp3',
   },
   sfx: {
     click: '/sounds/click.wav',
@@ -313,7 +334,7 @@ export const audioCfg = {
 }
 ```
 
-**src/config/economy.ts**
+**src/config\economy.ts**
 ```ts
 // Economy numbers. Everything here is tunable.
 export const economy = {
@@ -340,7 +361,7 @@ export const economy = {
 }
 ```
 
-**src/config/encounter.ts**
+**src/config\encounter.ts**
 ```ts
 // Random encounter chance, carried over from v1. Values are percent.
 // Slow dread alternative: start 0.2, step 0.1, cap 5, pity 200.
@@ -352,20 +373,20 @@ export const encounter = {
 }
 ```
 
-**src/config/hotspot.ts**
+**src/config\hotspot.ts**
 ```ts
 // Clickable feet area. Edit by hand.
 // Values are percent of the Facty stage: left/top are the top-left corner,
 // width and height are the size. v1 values carried over (left 31, top 50, width 95).
 export const hotspot = {
-  left: 31,
-  top: 50,
-  width: 95,
-  height: 30,
+  left: 32,
+  top: 55,
+  width: 55,
+  height: 55,
 }
 ```
 
-**src/config/paths.ts**
+**src/config\paths.ts**
 ```ts
 // Only these paths load the game. Case is ignored, a trailing slash is ignored,
 // and the encoded form (%3B) is decoded first.
@@ -389,12 +410,12 @@ export function isAllowedPath(path: string): boolean {
 }
 ```
 
-**src/config/ui.ts**
+**src/config\ui.ts**
 ```ts
 // UI text and asset paths for the clicker.
 export const ui = {
   title: 'Facty Feet Tickling Simulator',
-  version: 'v2.0.0 (build step 1)',
+  version: 'v2.0.0 (build step 2)',
   blurb: 'Tickle Facty. Buy tools. Hire helpers. See what happens.',
   images: {
     facty: '/images/characters/facty-neutral.png',
@@ -408,6 +429,16 @@ export const ui = {
   },
   toastMs: 3500,
   maxToasts: 3,
+}
+```
+
+**src/config\vn.ts**
+```ts
+export const vn = {
+  typeMs: 28, // per character
+  beepEvery: 2, // beep on every 2nd non-space character
+  slideMs: 400,
+  positions: { offleft: -25, left: 25, midleft: 30, center: 50, midright: 70, right: 75, offright: 125 },
 }
 ```
 
