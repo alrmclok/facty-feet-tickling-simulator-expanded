@@ -141,10 +141,10 @@ button {
   align-items: center;
   justify-content: center;
   text-align: center;
-  background: #e8eef7;
+  background: rgba(255, 255, 255, 0.45);;
   color: var(--accent-dark);
   font-weight: 800;
-  border: 1px solid #b7c6e0;
+  border: 1px dashed rgba(31, 79, 216, 0.7);
   border-radius: 8px;
   overflow: hidden;
 }

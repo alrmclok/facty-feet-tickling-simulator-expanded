@@ -92,7 +92,7 @@ These are suggestions from the end of step 1, not decisions.
 
 ## Fixes before step 6 (needs test)
 
-- Shorter tap guard between chained scenes; 16:9 landscape VN; EvilMaau phase 1 is 3000 HP / 100 s with 3 mini-games required; bubbles and dashed placeholders removed.
+- Shorter tap guard between chained scenes; 16:9 landscape VN; EvilMaau phase 1 is 3000 HP / 100 s with 3 mini-games required; bubbles removed.
 - Changed: style.css, layers/vn.ts, layers/boss.ts, config/vn.ts, data/bosses/evilmaau.ts.
 - FFTS2-code.md needs regenerating.
 
