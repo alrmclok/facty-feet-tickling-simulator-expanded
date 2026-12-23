@@ -897,3 +897,22 @@ img { -webkit-user-drag: none; pointer-events: none; }
   .vn-text { margin: 4px 0 0; }
   .vn-choices { inset: 8% 18% auto; }
 }
+
+
+/* ---------- sideways phones: fight and clicker ---------- */
+@media (orientation: landscape) and (max-height: 500px) {
+  .boss { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: auto auto 1fr; column-gap: 10px; }
+  .boss-top { grid-area: 1 / 1; width: 100%; margin-top: 4px; }
+  .boss-say { grid-area: 2 / 1; text-align: center; }
+  .boss-status { grid-area: 3 / 1; align-self: end; justify-self: center; margin-bottom: 30px; }
+  .boss-arena { grid-area: 1 / 2 / 4 / 3; width: 100%; height: 100%; min-height: 0; }
+  .boss-target { height: min(80dvh, 320px); width: min(40vw, 260px); }
+
+  .screen:not(.in-hub) { display: grid; grid-template-columns: minmax(200px, 30%) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  .screen:not(.in-hub) .hud { grid-area: 1 / 1; }
+  .screen:not(.in-hub) .stage-area { grid-area: 1 / 2; }
+  .screen:not(.in-hub) .stage { width: min(100%, calc((100dvh - 110px) / 1.1)); }
+  .screen:not(.in-hub) .toolbar { grid-area: 2 / 1 / 3 / 3; min-width: 0; padding-block: 6px; }
+  .tool { width: 84px; padding: 4px; }
+  .tool-img { width: 32px; height: 32px; }
+}

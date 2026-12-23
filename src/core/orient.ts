@@ -3,43 +3,59 @@ import { bus } from './bus'
 import { layers } from './layers'
 import { state } from './state'
 
-// Landscape is only for touch devices whose player said yes (flags.landscape).
+// Fights are always upright. Landscape is only for touch devices whose player said yes (flags.landscape).
 const touch = () => matchMedia('(pointer: coarse)').matches
 const want = () => touch() && !!state.flags.landscape && (state.baseView === 'hub' || !layers.isBase())
 
-let last = false
+let fight = false
+/** The direction the game wants right now, or null for no preference. */
+const target = (): 'portrait' | 'landscape' | null =>
+  fight ? (touch() && state.flags.landscape ? 'portrait' : null) : want() ? 'landscape' : null
+
+/** Called by the boss layer so fights turn upright, then back. */
+export function setFight(on: boolean) {
+  fight = on
+  void syncOrientation()
+}
+
+let last: ReturnType<typeof target> = null
 let dismissed = false
 let hint: HTMLElement | null = null
 
 function showHint() {
-  const need = want() && !dismissed && matchMedia('(orientation: portrait)').matches
-  if (!need) {
+  const to = target()
+  const wrong = !!to && !matchMedia(`(orientation: ${to})`).matches
+  if (!wrong || dismissed || hint?.dataset.to !== to) {
     hint?.remove()
     hint = null
-  } else if (!hint) {
+  }
+  if (wrong && !dismissed && !hint) {
+    const text = to === 'portrait' ? 'Hold your phone upright for the fight.' : 'Turn your phone sideways.'
     hint = h(
       'div',
       { class: 'modal' },
       h(
         'div',
         { class: 'modal-card' },
-        h('p', { text: 'Turn your phone sideways. If nothing happens, check that auto-rotate is on.' }),
-        h('button', { class: 'btn', type: 'button', text: 'Stay upright for now', onclick: () => { dismissed = true; showHint() } }),
+        h('p', { text: text + ' If nothing happens, check that auto-rotate is on.' }),
+        h('button', { class: 'btn', type: 'button', text: 'Keep it like this', onclick: () => { dismissed = true; showHint() } }),
       ),
     )
+    hint.dataset.to = to!
     document.body.append(hint)
   }
 }
 
 export async function syncOrientation() {
-  const on = want()
+  const to = target()
   const was = last
-  last = on
+  last = to
+  if (to !== was) dismissed = false
   try {
     const so = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }
-    if (on) {
+    if (to) {
       if (!document.fullscreenElement) await document.documentElement.requestFullscreen?.()
-      await so.lock?.('landscape')
+      await so.lock?.(to)
     } else if (was) {
       so.unlock?.()
       if (document.fullscreenElement) await document.exitFullscreen()
@@ -87,14 +103,14 @@ export function askLandscape(then: () => void) {
 export function fightNotice(): Promise<void> {
   if (!touch() || !state.flags.landscape) return Promise.resolve()
   return new Promise((resolve) =>
-    modal(['Fight time! The screen turns sideways now. That is normal.', 'Hold your phone sideways, then tap Ready.'], [
-      ['Ready', () => { void syncOrientation(); window.setTimeout(resolve, 1500) }],
+    modal(['Fight time! The screen turns upright now. That is normal.', 'Hold your phone upright, then tap Ready.'], [
+      ['Ready', () => { setFight(true); window.setTimeout(resolve, 1500) }],
     ]),
   )
 }
 
 export function mountOrientation() {
   bus.on('layers', () => void syncOrientation())
-  bus.on('change', () => { if (want() !== last) void syncOrientation() })
+  bus.on('change', () => { if (target() !== last) void syncOrientation() })
   window.addEventListener('resize', showHint)
 }

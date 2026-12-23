@@ -1,6 +1,7 @@
 import { audio } from '../core/audio'
 import type { BossDef, GameId } from '../core/define'
 import { layers } from '../core/layers'
+import { setFight } from '../core/orient'
 import { changed, state } from '../core/state'
 import { miniGames } from '../minigames'
 import { gameImg, h } from '../ui/dom'
@@ -181,6 +182,7 @@ export function playBoss(boss: BossDef, only?: GameId): Promise<boolean> {
       root.remove()
       layers.setBossLive(false)
       layers.pop()
+      setFight(false)
       changed()
       resolve(won)
     }
@@ -258,6 +260,7 @@ export function playBoss(boss: BossDef, only?: GameId): Promise<boolean> {
     changed()
     layers.setBossLive(true)
     layers.push('boss')
+    setFight(true)
     document.body.append(root)
     audio.playMusic(boss.music)
     const timer = window.setInterval(tick, 50)
