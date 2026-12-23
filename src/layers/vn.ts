@@ -19,6 +19,8 @@ export const scriptErrors = () => [...scripts.values()].flatMap((s) => s.errors)
 
 export type VnResult = { result: 'win' | 'lose' | null; bond: boolean }
 
+let lastSceneEnd = -Infinity
+
 export function playScene(id: string): Promise<VnResult> {
   const code = scripts.get(id)?.code ?? []
   const skippable = state.gallery.includes(id) // only seen scenes can be skipped
@@ -29,7 +31,8 @@ export function playScene(id: string): Promise<VnResult> {
   const textEl = h('p', { class: 'vn-text' })
   const choices = h('div', { class: 'vn-choices' })
   const box = h('div', { class: 'vn-box' }, nameEl, textEl)
-  const root = h('div', { class: 'vn', tabindex: '0', role: 'dialog' }, bg, cast, cg, choices, box)
+  const frame = h('div', { class: 'vn-frame' }, bg, cast, cg, choices, box)
+  const root = h('div', { class: 'vn', tabindex: '0', role: 'dialog' }, frame)
   const actors = new Map<string, HTMLElement>()
   const out: VnResult = { result: null, bond: false }
   let pc = 0
@@ -37,12 +40,15 @@ export function playScene(id: string): Promise<VnResult> {
   let full = ''
   let skipping = false
   let waitingChoice = false
-  let readyAt = performance.now() + vn.guardMs // stops leftover spam taps eating line 1
+  const chained = performance.now() - lastSceneEnd < vn.chainMs
+  // a fresh story keeps the long guard so leftover spam taps don't eat line 1
+  let readyAt = performance.now() + (chained ? vn.swapGuardMs : vn.guardMs)
 
   return new Promise((resolve) => {
     const finish = () => {
       window.clearInterval(timer)
       root.remove()
+      lastSceneEnd = performance.now()
       if (!state.gallery.includes(id)) state.gallery.push(id)
       layers.pop()
       resolve(out)
@@ -151,7 +157,7 @@ export function playScene(id: string): Promise<VnResult> {
     const advance = () => {
       if (waitingChoice) return
       if (performance.now() < readyAt) {
-        readyAt = performance.now() + vn.guardMs
+        if (!chained) readyAt = performance.now() + vn.guardMs
         return
       }
       if (timer) {

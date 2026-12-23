@@ -1,6 +1,6 @@
 # FFTS2 code map (FFTS2-code.md)
 
-Generated from the real source by `tools/gen-code-doc.py` (current: v2.0.0, step 2). Purpose: a chat can use these names and signatures without the files being pasted. If a change needs the body of a file, ask for that exact file. Regenerate this file at the end of every step (`python3 tools/gen-code-doc.py` writes `docs/FFTS2-code.md`).
+Generated from the real source by `tools/gen-code-doc.py` (current: v2.0.0, step 5b). Purpose: a chat can use these names and signatures without the files being pasted. If a change needs the body of a file, ask for that exact file. Regenerate this file at the end of every step (`python3 tools/gen-code-doc.py` writes `docs/FFTS2-code.md`).
 
 Stack: Vite 6, TypeScript (strict, noUnusedLocals), Tailwind CSS v4 (via `@tailwindcss/vite`, mostly unused; the look is hand-written CSS), `lucide` (vanilla), `@fontsource/open-sans`. No framework: DOM is built with the `h()` helper.
 
@@ -11,16 +11,17 @@ src/  main.ts
 src/config/  audio.ts, economy.ts, encounter.ts, hotspot.ts, paths.ts, ui.ts, vn.ts
 src/core/  audio.ts, bus.ts, content.ts, define.ts, game.ts, layers.ts, notifications.ts, numberFormat.ts, orient.ts, save.ts, state.ts, story.ts, vnParse.ts
 src/data/achievements/  (8 files, one entry each): beat-noyah, first-tickle, foot-fanatic, owned-everything, perfect-phase, six-seven, tickle-legend, warming-up
-src/data/bosses/  (1 files, one entry each): noyah
+src/data/bosses/  (2 files, one entry each): evilmaau, noyah
 src/data/characters/  (14 files, one entry each): batter, bigron, dealer, evilmaau, facty, ibu, judge, maau, noyah, shaded, shrek, verity, yohan, zacharie
 src/data/events/  (3 files, one entry each): act-two, defeat-noyah, free-facty
 src/data/helpers/  (5 files, one entry each): cardboard-facty, glove-crew, helper-hands, mothership-crew, roomba-pal
 src/data/items/  (19 files, one entry each): angry-roomba, ashley-bat, ashwagandha, autoclicker-usb, boop, brush, deaths-scythe, feather, grass, judge-paw, lightbulb, mothership-beam, none, purification, red-rose, six-seven, spaghetti-fork, yohan-scarf, zacharie-mask
-src/data/lines/  (1 files, one entry each): noyah
+src/data/lines/  (2 files, one entry each): evilmaau, noyah
 src/data/places/  (5 files, one entry each): hub-1, hub-2, hub-3, hub-4, reveal
 src/data/upgrades/  (1 files, one entry each): click-modifier
 src/debug/  debug.ts
 src/layers/  boss.ts, vn.ts
+src/minigames/  alternate.ts, dodge.ts, index.ts, math.ts, popups.ts, spam.ts, types.ts, whack.ts
 src/ui/  dom.ts, hub.ts, hud.ts, notFound.ts, phone.ts, sheets.ts, shop.ts, stage.ts, start.ts, toasts.ts, toolbar.ts, visible.ts
 src/style.css, index.html, vite.config.ts, vercel.json, tsconfig.json, package.json, tools/gen-code-doc.py
 ```
@@ -136,16 +137,44 @@ export const defineCharacter = (d: CharacterDef) => d
 export interface BossPhase {
   hp: number
   time: number
-  safe: number[]
-  orange: number
-  red: number[]
+  // warning cycle (Noyah)
+  safe?: number[]
+  orange?: number
+  red?: number[]
   block?: number[] // seconds between screen blocks
+  // mini-game rounds (EvilMaau). Leave out for a warning-cycle phase
+  games?: GameId[]
+  spamUntil?: number // plain tapping until HP drops to this share, e.g. 0.5
+  byCount?: boolean // rounds end by count limit or time cap, not by bars
+}
+
+export type GameId = 'spam' | 'whack' | 'popups' | 'dodge' | 'math' | 'alternate'
+
+export interface MiniCfg {
+  bars: number[] // round length in bars when not byCount
+  cap: number // seconds, time cap when byCount
+  card: number // seconds the transition card stays
+  chip: number // boss damage for each dodged object
+  whackHits: number
+  popupHits: number
+  alternatePresses: number
+}
+
+export interface BossLines {
+  start: string[]
+  phase2: string[]
+  healed: string[]
+  orange?: string[]
+  red?: string[]
+  block?: string[]
 }
 
 export interface BossDef {
   id: string
   name: string
-  music: 'noyah'
+  music: 'noyah' | 'evilmaau'
+  lines: BossLines
+  mini?: MiniCfg
   bpm: number
   offset: number
   damage: number
@@ -197,6 +226,9 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 - `interface CharacterDef`
 - `const defineCharacter = (d: CharacterDef) => d`
 - `interface BossPhase`
+- `type GameId = 'spam' | 'whack' | 'popups' | 'dodge' | 'math' | 'alternate'`
+- `interface MiniCfg`
+- `interface BossLines`
 - `interface BossDef`
 - `const defineBoss = (d: BossDef) => d`
 - `const defineItem = (d: ItemDef) => d`
@@ -327,7 +359,7 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 ### Layers (src/layers)
 
 **src/layers\boss.ts**
-- `function playBoss(boss: BossDef): Promise<boolean>`
+- `function playBoss(boss: BossDef, only?: GameId): Promise<boolean>`
 
 **src/layers\vn.ts**
 - `const scripts = new Map(`
@@ -339,6 +371,35 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 
 **src/debug\debug.ts**
 - `function mountDebug()`
+
+### Mini-games (src/minigames)
+
+**src/minigames\alternate.ts**
+- `const alternate: MiniGame =`
+
+**src/minigames\dodge.ts**
+- `const dodge: MiniGame =`
+
+**src/minigames\index.ts**
+- `const miniGames: Record<GameId, MiniGame> = { spam, whack, popups, dodge, math, alternate }`
+
+**src/minigames\math.ts**
+- `const math: MiniGame =`
+
+**src/minigames\popups.ts**
+- `const popups: MiniGame =`
+
+**src/minigames\spam.ts**
+- `const spam: MiniGame = { name: 'SPAM CLICK', how: 'Tap EvilMaau as fast as you can!', start: () => () => {} }`
+
+**src/minigames\types.ts**
+- `interface MiniCtx`
+- `interface MiniGame`
+- `function tapButton(cls: string, text: string, fn: () => void)`
+- `const randomInt = (n: number) => Math.floor(Math.random() * n)`
+
+**src/minigames\whack.ts**
+- `const whack: MiniGame =`
 
 `src/ui/dom.ts` also exports `h(tag, props = {}, ...kids)`: element builder. Props: `class`, `text`, `on<event>` handlers, anything else becomes an attribute. Kids are Nodes or strings (null/false skipped).
 
@@ -365,6 +426,7 @@ export const audioCfg = {
     idle: '/sounds/idle.mp3',
     vn: '/sounds/music-vn.mp3',
     noyah: '/sounds/music-boss-noyah.mp3',
+    evilmaau: '/sounds/music-boss-evilmaau.mp3',
   },
   sfx: {
     click: '/sounds/click.wav',
@@ -373,6 +435,7 @@ export const audioCfg = {
     buy: '/sounds/done.mp3',
     beep: '/sounds/beep.wav',
     wrong: '/sounds/wrong.mp3',
+    tv: '/sounds/tv-channel.mp3',
   },
   defaultVolume: { master: 0.8, music: 0.6, sfx: 0.8 },
 }
@@ -459,7 +522,7 @@ export function isAllowedPath(path: string): boolean {
 // UI text and asset paths for the clicker.
 export const ui = {
   title: 'Facty Feet Tickling Simulator',
-  version: 'v2.0.0 (build step 3)',
+  version: 'v2.0.0 (build step 5b)',
   blurb: 'Tickle Facty. Buy tools. Hire helpers. See what happens.',
   images: {
     facty: '/images/characters/facty-neutral.png',
@@ -482,6 +545,8 @@ export const vn = {
   typeMs: 28, // per character
   beepEvery: 2, // beep on every 2nd non-space character
   slideMs: 400,
+  cgFadeMs: 400,
+  cgBoxAlpha: 0.65, // dialogue box opacity while a CG is up
   guardMs: 600, // taps are ignored until this long after the last tap on a new scene
   positions: { offleft: -25, left: 25, midleft: 30, center: 50, midright: 70, right: 75, offright: 125 },
 }

@@ -202,7 +202,7 @@ Noyah numbers: `src/data/bosses/noyah.ts`. Lines: `src/data/lines/noyah.ts`. Opt
 
 ## Style
 
-Frutiger Aero (the v1 look): glossy blue buttons, frosted glass cards, a sky gradient with CSS bubbles, soft white glows. Everything is CSS, no image or SVG files.
+Frutiger Aero (the v1 look): glossy blue buttons, frosted glass cards, a plain light blue background, soft white glows. Everything is CSS, no image or SVG files.
 
 | Name | Value | Use |
 |---|---|---|
@@ -215,7 +215,7 @@ Frutiger Aero (the v1 look): glossy blue buttons, frosted glass cards, a sky gra
 | Alert | `#E5484D` | badge, reset, debug |
 
 - Font: Open Sans (400, 600, 800), bundled locally.
-- Colors and gradients are CSS variables at the top of `src/style.css`. The sky and bubbles are in the `.screen` background. An optional `click.png` background covers them.
+- Colors and gradients are CSS variables at the top of `src/style.css`. The background color is `--sky`. An optional `click.png` background covers them.
 - Icons come from the `lucide` package. Missing images are CSS placeholders.
 - Reduced motion is respected. Keyboard focus is visible.
 

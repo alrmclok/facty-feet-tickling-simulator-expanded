@@ -90,6 +90,12 @@ These are suggestions from the end of step 1, not decisions.
 - Noyah image (separate from yohan.png).
 - Per-item `act_req` values (none set so far).
 
+## Fixes before step 6 (needs test)
+
+- Shorter tap guard between chained scenes; 16:9 landscape VN; EvilMaau phase 1 is 3000 HP / 100 s with 3 mini-games required; bubbles and dashed placeholders removed.
+- Changed: style.css, layers/vn.ts, layers/boss.ts, config/vn.ts, data/bosses/evilmaau.ts.
+- FFTS2-code.md needs regenerating.
+
 ## Step 5a notes
 
 - Changed: vnParse.ts, layers/vn.ts, layers/boss.ts, config/vn.ts, config/ui.ts, core/content.ts, ui/hub.ts, style.css.

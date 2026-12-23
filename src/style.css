@@ -5,7 +5,7 @@
   --color-accent: #2f66f0;
 }
 
-/* Frutiger Aero: glossy blue buttons, frosted glass cards, sky and bubbles made only from CSS. */
+/* Frutiger Aero: glossy blue buttons, frosted glass cards, plain background. */
 :root {
   --ink: #16264a;
   --muted: #5a6b8c;
@@ -18,9 +18,7 @@
   --gloss: linear-gradient(#86adff 0%, #4f7df3 49%, #2f5fe0 51%, #4378f6 100%);
   --gloss-border: #2147b8;
   --radius: 9px;
-  /* A bubble is a thin glossy rim plus a small highlight, drawn at the same size and place. */
-  --bubble-rim: radial-gradient(circle closest-side, rgba(255, 255, 255, 0.1) 0 62%, rgba(255, 255, 255, 0.38) 90%, rgba(255, 255, 255, 0.75) 96%, transparent 100%);
-  --bubble-hi: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.95) 0 7%, transparent 9%);
+  --sky: #cfe6ff;
 }
 
 html,
@@ -34,7 +32,7 @@ body {
   font-family: 'Open Sans', system-ui, sans-serif;
   font-size: 15px;
   line-height: 1.4;
-  background: #5cb8ff;
+  background: var(--sky, #cfe6ff);
   -webkit-tap-highlight-color: transparent;
 }
 #app {
@@ -50,7 +48,7 @@ button {
   box-shadow: 0 0 0 5px var(--accent);
 }
 
-/* ---------- screen, sky and bubbles ---------- */
+/* ---------- screen ---------- */
 .screen {
   position: relative;
   height: 100%;
@@ -58,17 +56,7 @@ button {
   flex-direction: column;
   overflow: clip;
   padding-top: env(safe-area-inset-top, 0px);
-  background:
-    var(--bubble-hi) 8% 62% / 120px 120px no-repeat,
-    var(--bubble-rim) 8% 62% / 120px 120px no-repeat,
-    var(--bubble-hi) 90% 28% / 80px 80px no-repeat,
-    var(--bubble-rim) 90% 28% / 80px 80px no-repeat,
-    var(--bubble-hi) 78% 70% / 150px 150px no-repeat,
-    var(--bubble-rim) 78% 70% / 150px 150px no-repeat,
-    var(--bubble-hi) 16% 20% / 56px 56px no-repeat,
-    var(--bubble-rim) 16% 20% / 56px 56px no-repeat,
-    radial-gradient(ellipse at 50% 120%, rgba(60, 235, 200, 0.55), transparent 60%),
-    linear-gradient(#a6e4ff 0%, #5cb8ff 48%, #2f80e8 100%);
+  background: var(--sky);
 }
 .screen-bg {
   position: absolute;
@@ -153,10 +141,10 @@ button {
   align-items: center;
   justify-content: center;
   text-align: center;
-  background: rgba(255, 255, 255, 0.45);
+  background: #e8eef7;
   color: var(--accent-dark);
   font-weight: 800;
-  border: 1px dashed rgba(31, 79, 216, 0.7);
+  border: 1px solid #b7c6e0;
   border-radius: 8px;
   overflow: hidden;
 }
@@ -654,13 +642,7 @@ button {
   display: grid;
   place-items: center;
   padding: 18px;
-  background:
-    var(--bubble-hi) 12% 70% / 150px 150px no-repeat,
-    var(--bubble-rim) 12% 70% / 150px 150px no-repeat,
-    var(--bubble-hi) 88% 22% / 90px 90px no-repeat,
-    var(--bubble-rim) 88% 22% / 90px 90px no-repeat,
-    radial-gradient(ellipse at 50% 120%, rgba(60, 235, 200, 0.55), transparent 60%),
-    linear-gradient(#a6e4ff 0%, #5cb8ff 48%, #2f80e8 100%);
+  background: var(--sky);
 }
 .start {
   position: fixed;
@@ -769,7 +751,7 @@ button {
 }
 
 /* ---------- VN and placeholder fight ---------- */
-.vn { position: fixed; inset: 0; z-index: 60; overflow: hidden; cursor: pointer; background: linear-gradient(#bfe0ff, #eef7ff); }
+.vn { position: fixed; inset: 0; z-index: 60; overflow: hidden; cursor: pointer; background: #cfe6ff; }
 .vn.black { background: #000; }
 .vn-bg, .vn-bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .vn.black .vn-bg, .vn.black .vn-cast { visibility: hidden; }
@@ -778,7 +760,8 @@ button {
 .vn-actor.fade { transition: left var(--slide), opacity var(--slide), filter 0.2s; }
 .vn-actor.gone { opacity: 0; }
 .vn-actor.dim { filter: brightness(0.65); }
-.vn-img, .vn-img img { width: 100%; height: 100%; object-fit: fill; }
+.vn-img, .vn-img img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+.vn-frame { position: absolute; inset: 0; overflow: hidden; }
 .vn-box { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(94%, 720px); min-height: 18%; padding: 14px 18px; background: #fff; color: var(--ink); border-radius: var(--radius); }
 .vn.black .vn-box { background: transparent; color: #fff; }
 .vn-name { font-weight: 800; color: var(--accent-dark); }
@@ -848,7 +831,7 @@ img { -webkit-user-drag: none; pointer-events: none; }
 }
 
 /* Act 2 map */
-.screen.in-hub .hub { display: block; position: absolute; inset: 80px 8px 8px; width: auto; margin: 0; overflow: hidden; border-radius: var(--radius); background: url('/images/backgrounds/hub.png') center / cover, linear-gradient(#bfe0ff, #d9f5d0); }
+.screen.in-hub .hub { display: block; position: absolute; inset: 80px 8px 8px; width: auto; margin: 0; overflow: hidden; border-radius: var(--radius); background: url('/images/backgrounds/hub.png') center / cover, linear-gradient(#cfe6ff, #cfe6ff); }
 .hub-bond { position: absolute; top: 6px; right: 12px; margin: 0; }
 .hub-spot { position: absolute; transform: translate(-50%, -50%); width: 84px; height: 84px; padding: 6px; border-radius: 50%; border: 3px solid #fff; background: linear-gradient(#86adff, #2f5fe0); color: #fff; font: inherit; font-size: 13px; font-weight: 800; box-shadow: 0 6px 14px #0004; cursor: pointer; }
 .hub-spot:disabled { filter: grayscale(1); opacity: 0.7; cursor: default; }
@@ -903,3 +886,14 @@ img { -webkit-user-drag: none; pointer-events: none; }
 .mg-math .btn { min-height: 56px; }
 .mg-decoy { background: linear-gradient(120deg, #ffd700, #fff6b0, #ffb300); color: #5a3b00; }
 @media (prefers-reduced-motion: reduce) { .mg-card.on { animation: none; } }
+
+/* landscape VN: 16:9 stage with side bars, standing sprites, wide text box */
+@media (orientation: landscape) {
+  .vn { background: #000; }
+  .vn-frame { inset: 0; margin: auto; width: min(100vw, 177.78dvh); height: min(100dvh, 56.25vw); background: #cfe6ff; }
+  .vn.black .vn-frame { background: #000; }
+  .vn-actor { bottom: 0; height: 85%; width: 34%; }
+  .vn-box { bottom: 3%; width: 94%; max-width: none; min-height: 30%; padding: 10px 18px; font-size: clamp(13px, 4dvh, 20px); }
+  .vn-text { margin: 4px 0 0; }
+  .vn-choices { inset: 8% 18% auto; }
+}

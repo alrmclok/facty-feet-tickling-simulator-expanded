@@ -9,6 +9,8 @@ type Mode = 'intro' | 'safe' | 'orange' | 'red' | 'card' | 'game'
 
 const rand = ([a, b]: number[]) => a + Math.random() * (b - a)
 const pick = (list: string[]) => list[Math.floor(Math.random() * list.length)]
+const MIN_GAMES = 3 // mini-games to finish before an opening-spam phase can be cleared
+const FLOOR = 0.1 // HP share the boss keeps until then
 const LABEL = { intro: 'Get ready', safe: 'TAP!', orange: 'Careful..', red: 'DO NOT TAP', card: 'Next..', game: 'GO!' }
 
 /** Runs a boss fight. Resolves true on a win. `only` is for testing one mini-game. */
@@ -61,6 +63,7 @@ export function playBoss(boss: BossDef, only?: GameId): Promise<boolean> {
     let stopGame = () => {}
     let round = 0 // stale callbacks from an old round are ignored
     let bag: GameId[] = []
+    let played = 0 // finished mini-games in this phase
 
     const endGame = () => {
       round += 1
@@ -80,6 +83,7 @@ export function playBoss(boss: BossDef, only?: GameId): Promise<boolean> {
     }
 
     const nextRound = () => {
+      if (mode === 'game') played += 1
       endGame()
       game = draw()
       const seconds = boss.mini!.card
@@ -114,7 +118,8 @@ export function playBoss(boss: BossDef, only?: GameId): Promise<boolean> {
     }
 
     const damage = (amount: number) => {
-      hp = Math.max(0, hp - amount)
+      const locked = !only && !!phase().spamUntil && played < MIN_GAMES
+      hp = Math.max(locked ? phase().hp * FLOOR : 0, hp - amount)
       audio.playSfx('attack')
       target.classList.remove('hit')
       void target.offsetWidth
@@ -147,6 +152,7 @@ export function playBoss(boss: BossDef, only?: GameId): Promise<boolean> {
       endGame()
       game = null
       bag = []
+      played = 0
       index = i
       hp = phase().hp
       wrong = 0

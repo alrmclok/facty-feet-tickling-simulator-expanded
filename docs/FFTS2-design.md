@@ -510,6 +510,11 @@ No blockers for step 1. These are needed in later steps:
 - Map icons are PNGs with a lucide fallback.
 - EvilMaau (5b): the player loses by time limit.
 
+## Fixes after playtest (Dec 23, 2026), overrides older text
+
+- Phase 1: 3,000 HP, 100 s. It cannot be cleared before 3 mini-games are finished (HP stops at 10%).
+- Landscape VN is a 16:9 stage. Plain backgrounds, no bubbles.
+
 ## Step 5b choices (Dec 23, 2026)
 
 - Phase 1: 2,000 HP, 75 s. Phase 2: 3,000 HP, 100 s. Damage 25, heal 50, dodge chip 5, math answer 6 hits.
