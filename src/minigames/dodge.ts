@@ -6,7 +6,7 @@ const FALL = 1.6 // seconds from top to bottom
 
 export const dodge: MiniGame = {
   name: 'DODGE',
-  how: 'Move with the arrows. Getting hit heals her!',
+  how: 'Move with the arrows. Getting hit heals him!',
   start(ctx) {
     let lane = 1
     let wait = 0.5

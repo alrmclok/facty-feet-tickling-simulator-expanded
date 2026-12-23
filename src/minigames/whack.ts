@@ -3,7 +3,7 @@ import { randomInt, tapButton, type MiniGame } from './types'
 
 export const whack: MiniGame = {
   name: 'WHACK-A-MOLE',
-  how: 'Tap the moles. Empty holes heal her!',
+  how: 'Tap the moles. Empty holes heal him!',
   start(ctx) {
     let mole = -1
     let hits = 0
