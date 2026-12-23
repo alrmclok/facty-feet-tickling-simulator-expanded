@@ -69,6 +69,9 @@ export function parseScript(file: string, src: string, known: string[]) {
       if (who !== 'narrator' && !known.includes(who)) fail('unknown character ' + m[1])
       const text = m[3].replace(/^"(.*)"$/, '$1').replace(/\\"/g, '"')
       code.push({ op: 'say', who, expr: m[2], text })
+    } else if (word === 'cg') {
+      if (!rest[0]) return fail('cg needs a name or off')
+      code.push({ op: 'do', name: 'cg', arg: rest[0] })
     } else if (simple.includes(word)) code.push({ op: 'do', name: word, arg: rest.join(' ') })
     else fail('unknown line "' + l + '"')
   })

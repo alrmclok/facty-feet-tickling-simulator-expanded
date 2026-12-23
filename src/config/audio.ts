@@ -4,6 +4,7 @@ export const audioCfg = {
     idle: '/sounds/idle.mp3',
     vn: '/sounds/music-vn.mp3',
     noyah: '/sounds/music-boss-noyah.mp3',
+    evilmaau: '/sounds/music-boss-evilmaau.mp3',
   },
   sfx: {
     click: '/sounds/click.wav',
@@ -12,6 +13,7 @@ export const audioCfg = {
     buy: '/sounds/done.mp3',
     beep: '/sounds/beep.wav',
     wrong: '/sounds/wrong.mp3',
+    tv: '/sounds/tv-channel.mp3',
   },
   defaultVolume: { master: 0.8, music: 0.6, sfx: 0.8 },
 }

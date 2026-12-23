@@ -60,16 +60,44 @@ export const defineCharacter = (d: CharacterDef) => d
 export interface BossPhase {
   hp: number
   time: number
-  safe: number[]
-  orange: number
-  red: number[]
+  // warning cycle (Noyah)
+  safe?: number[]
+  orange?: number
+  red?: number[]
   block?: number[] // seconds between screen blocks
+  // mini-game rounds (EvilMaau). Leave out for a warning-cycle phase
+  games?: GameId[]
+  spamUntil?: number // plain tapping until HP drops to this share, e.g. 0.5
+  byCount?: boolean // rounds end by count limit or time cap, not by bars
+}
+
+export type GameId = 'spam' | 'whack' | 'popups' | 'dodge' | 'math' | 'alternate'
+
+export interface MiniCfg {
+  bars: number[] // round length in bars when not byCount
+  cap: number // seconds, time cap when byCount
+  card: number // seconds the transition card stays
+  chip: number // boss damage for each dodged object
+  whackHits: number
+  popupHits: number
+  alternatePresses: number
+}
+
+export interface BossLines {
+  start: string[]
+  phase2: string[]
+  healed: string[]
+  orange?: string[]
+  red?: string[]
+  block?: string[]
 }
 
 export interface BossDef {
   id: string
   name: string
-  music: 'noyah'
+  music: 'noyah' | 'evilmaau'
+  lines: BossLines
+  mini?: MiniCfg
   bpm: number
   offset: number
   damage: number

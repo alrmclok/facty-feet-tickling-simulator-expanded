@@ -1,0 +1,8 @@
+# NEW: draft, rewrite freely
+bg reveal
+show evilmaau
+show facty @left
+evilmaau: rest now, dear. we like all the same things.
+facty: ..we do?
+narrator: EvilMaau ending.
+end

@@ -1,10 +1,12 @@
 import { defineBoss } from '../../core/define'
+import { noyahLines } from '../lines/noyah'
 
 // Times are in seconds. [min, max] pairs are picked at random.
 export default defineBoss({
   id: 'noyah',
   name: 'Noyah',
   music: 'noyah',
+  lines: noyahLines,
   bpm: 120,
   offset: 0,
   damage: 25,

@@ -22,6 +22,9 @@ public/
     items/<name>.png              one per tool (table below)
     helpers/<name>.png            one per helper (table below)
     minigames/                    later build steps
+    icons/<place id>.png          map icons (hub-1..hub-4, reveal), square
+    cg/<name>.png                 event CGs for the `cg` command
+    backgrounds/boss-<id>.png     fight background (boss-noyah, later boss-evilmaau)
   sounds/
     idle.mp3                      idle music (loops)
     click.wav  done.mp3  beep.wav  wrong.mp3
@@ -235,3 +238,17 @@ Act 1 scripts are in `src/data/scenes/` (optional `public/sounds/music-vn.mp3`).
 - A place = one file in `src/data/places/` plus a `.vn.txt` with the same id in `src/data/scenes/`.
 - Landscape code is in `src/core/orient.ts`. Some browsers (iPhone) cannot force it, so a "turn your phone" hint shows instead.
 - The hub is a map: each place file has x and y (percent). Background: public/images/backgrounds/hub.png. After Facty is freed the clicker shows facty-cardboard.png.
+
+---
+
+## CG, map icons, fight backgrounds (step 5a)
+
+- `cg <name>` shows `public/images/cg/<name>.png` over the background and characters. `cg off` returns to the scene. Cover in landscape, contain in portrait. Fade and dialogue box opacity: `cgFadeMs`, `cgBoxAlpha` in `src/config/vn.ts`.
+- Map icons: a missing PNG falls back to a lucide icon (`src/ui/hub.ts`). Locked places show a lock. A place file can set `img` to use another path.
+- Fight background: a missing file shows the red gradient. The clicker background is still `backgrounds/click.png`.
+
+---
+
+## EvilMaau (step 5b)
+
+Numbers: `src/data/bosses/evilmaau.ts`. Lines: `src/data/lines/evilmaau.ts`. Mini-games: `src/minigames/`, one file each. Optional files: `sounds/music-boss-evilmaau.mp3`, `sounds/tv-channel.mp3`, `images/characters/evilmaau.png`, `images/minigames/mole.png`, `images/minigames/falling.png`, `images/backgrounds/boss-evilmaau.png`. With `?debug`, the `MG:` buttons test one mini-game.

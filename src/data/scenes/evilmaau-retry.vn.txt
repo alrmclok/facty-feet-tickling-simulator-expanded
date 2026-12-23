@@ -1,0 +1,7 @@
+# NEW: draft, rewrite freely
+bg reveal
+show evilmaau
+evilmaau: back again? cute.
+show facty @left
+facty: one more round.
+end

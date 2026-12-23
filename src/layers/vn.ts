@@ -24,11 +24,12 @@ export function playScene(id: string): Promise<VnResult> {
   const skippable = state.gallery.includes(id) // only seen scenes can be skipped
   const bg = h('div', { class: 'vn-bg' })
   const cast = h('div', { class: 'vn-cast' })
+  const cg = h('div', { class: 'vn-cg' })
   const nameEl = h('div', { class: 'vn-name' })
   const textEl = h('p', { class: 'vn-text' })
   const choices = h('div', { class: 'vn-choices' })
   const box = h('div', { class: 'vn-box' }, nameEl, textEl)
-  const root = h('div', { class: 'vn', tabindex: '0', role: 'dialog' }, bg, cast, choices, box)
+  const root = h('div', { class: 'vn', tabindex: '0', role: 'dialog' }, bg, cast, cg, choices, box)
   const actors = new Map<string, HTMLElement>()
   const out: VnResult = { result: null, bond: false }
   let pc = 0
@@ -128,7 +129,11 @@ export function playScene(id: string): Promise<VnResult> {
         } else {
           const { name, arg } = c
           if (name === 'bg') bg.replaceChildren(gameImg(`/images/backgrounds/${arg}.png`, '', 'vn-bg-img'))
-          else if (name === 'fadeBlack') root.classList.toggle('black', arg !== 'off')
+          else if (name === 'cg') {
+            // 'off' keeps the old picture in place so it can fade out
+            if (arg !== 'off') cg.replaceChildren(gameImg(`/images/cg/${arg}.png`, arg, 'vn-cg-img'))
+            root.classList.toggle('cg', arg !== 'off')
+          } else if (name === 'fadeBlack') root.classList.toggle('black', arg !== 'off')
           else if (name === 'music' && arg in audioCfg.music) audio.playMusic(arg as keyof typeof audioCfg.music)
           else if (name === 'sfx' && !skipping && arg in audioCfg.sfx) audio.playSfx(arg as keyof typeof audioCfg.sfx)
           else if ((name === 'shake' || name === 'flash') && !skipping) restart(root, name)
@@ -180,6 +185,8 @@ export function playScene(id: string): Promise<VnResult> {
       }
     })
     root.style.setProperty('--slide', vn.slideMs + 'ms')
+    root.style.setProperty('--cg-fade', vn.cgFadeMs + 'ms')
+    root.style.setProperty('--cg-box', String(vn.cgBoxAlpha))
     layers.push('vn')
     document.body.append(root)
     root.focus()

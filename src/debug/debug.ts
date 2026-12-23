@@ -4,11 +4,14 @@ import { bus } from '../core/bus'
 import { encounterInfo } from '../core/game'
 import { layers } from '../core/layers'
 import { enterHub, startEvent } from '../core/story'
+import evilMaauBoss from '../data/bosses/evilmaau'
 import noyahBoss from '../data/bosses/noyah'
 import { playBoss } from '../layers/boss'
 import { playScene, scriptErrors, scripts } from '../layers/vn'
 import { resetSave } from '../core/save'
 import { addClicks, changed, state } from '../core/state'
+import { miniGames } from '../minigames'
+import type { GameId } from '../core/define'
 import { h, icon } from '../ui/dom'
 
 /** Debug panel. Only appears when the address ends in ?debug */
@@ -66,6 +69,14 @@ export function mountDebug() {
       small('Boss: Noyah', () => {
         if (layers.isBase()) void playBoss(noyahBoss).then(() => audio.playMusic('idle'))
       }),
+      small('Boss: EvilMaau', () => {
+        if (layers.isBase()) void playBoss(evilMaauBoss).then(() => audio.playMusic('idle'))
+      }),
+      ...(Object.keys(miniGames) as GameId[]).map((id) =>
+        small('MG: ' + id, () => {
+          if (layers.isBase()) void playBoss(evilMaauBoss, id).then(() => audio.playMusic('idle'))
+        }),
+      ),
       small('Go: Act 2', enterHub),
       small('Go: free Facty', () => startEvent('free-facty')),
     ),

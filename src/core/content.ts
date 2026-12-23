@@ -21,6 +21,7 @@ export interface PlaceDef {
   order: number
   name: string
   final?: boolean
+  img?: string // map icon, default /images/icons/<id>.png
   x: number // spot on the map, percent
   y: number
 }

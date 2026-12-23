@@ -13,7 +13,7 @@ Read this first. It says where the project is. Then read FFTS2-code.md (what exi
 
 ## Where we are
 
-Last updated: Dec 22, 2026 (step 4 written, needs playtest). The design's "Revision 6" wins over older text.
+Last updated: Dec 23, 2026 (step 5a written, needs playtest). The design's "Revision 6" wins over older text.
 
 | Step | What | Status |
 |---|---|---|
@@ -21,8 +21,9 @@ Last updated: Dec 22, 2026 (step 4 written, needs playtest). The design's "Revis
 | 1b | UI rework to the v1 Frutiger Aero look (full-screen stage, bottom tool carousel, glass sheets) | Done |
 | 2 | Layer manager, cutscene, VN engine, Act 1 story scenes | Done |
 | 3 | Boss engine + Noyah (with the block event) | Done |
-| 4 | Hub + 4 chapters + bond + reveal | Written, needs test (short story text) |
-| 5 | Mini-game modules + EvilMaau | Not started |
+| 4 | Hub + 4 chapters + bond + reveal | Done (dialogue polish left, not blocking) |
+| 5a | CG command, map icons, fight backgrounds | Written, needs test |
+| 5b | Mini-game modules + EvilMaau (loses by time limit) | Written, needs test |
 | 6 | Gallery, replay, achievements, Act 3 placeholder | Not started |
 | 7 | Polish and tuning | Not started |
 
@@ -88,3 +89,14 @@ These are suggestions from the end of step 1, not decisions.
 - What the Act 3 clicker does (default: bosses off, items and upgrades keep working).
 - Noyah image (separate from yohan.png).
 - Per-item `act_req` values (none set so far).
+
+## Step 5a notes
+
+- Changed: vnParse.ts, layers/vn.ts, layers/boss.ts, config/vn.ts, config/ui.ts, core/content.ts, ui/hub.ts, style.css.
+- FFTS2-code.md still needs regenerating: `python3 tools/gen-code-doc.py`.
+
+## Step 5b notes
+
+- Numbers in `src/data/bosses/evilmaau.ts` are untested. New scenes (retry, win, lose) are drafts marked `# NEW`.
+- The clock pauses on transition cards. A math answer is worth 6 hits.
+- Winning sets Act 3 and shows two pop-ups. Gallery and achievements are step 6.

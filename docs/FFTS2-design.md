@@ -503,3 +503,15 @@ No blockers for step 1. These are needed in later steps:
 
 - More or different chapters.
 - Story changes and extra cameos. The scene files are the source for the story.
+
+## Step 5a additions (Dec 23, 2026)
+
+- VN command `cg <name>` / `cg off`: hides background and characters behind an event picture, dialogue box slightly see-through, contain in portrait.
+- Map icons are PNGs with a lucide fallback.
+- EvilMaau (5b): the player loses by time limit.
+
+## Step 5b choices (Dec 23, 2026)
+
+- Phase 1: 2,000 HP, 75 s. Phase 2: 3,000 HP, 100 s. Damage 25, heal 50, dodge chip 5, math answer 6 hits.
+- The phase clock pauses during transition cards, which show a one-line how-to.
+- A retry plays a short scene, not the whole reveal.

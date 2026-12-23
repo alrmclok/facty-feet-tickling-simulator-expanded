@@ -1,4 +1,5 @@
 import { economy } from '../config/economy'
+import evilMaauBoss from '../data/bosses/evilmaau'
 import noyahBoss from '../data/bosses/noyah'
 import { playBoss } from '../layers/boss'
 import { playScene } from '../layers/vn'
@@ -58,12 +59,35 @@ export const placeOpen = (p: PlaceDef) =>
 
 export function playPlace(p: PlaceDef) {
   if (!placeOpen(p) || state.bond.won.includes(p.id)) return
+  if (p.final) return void run(evilMaau)
   void run(async () => {
     const r = await playScene(p.id)
-    if (p.final) notify({ kind: 'big', title: 'EvilMaau', text: 'The boss fight arrives in a later update.' })
-    else if (r.bond || r.result === 'win') state.bond.won.push(p.id)
+    if (r.bond || r.result === 'win') state.bond.won.push(p.id)
     else state.bond.lost += 1
   })
+}
+
+async function evilMaau() {
+  // after a first try, skip the long reveal
+  await playScene(state.flags.revealSeen ? 'evilmaau-retry' : 'reveal')
+  state.flags.revealSeen = true
+  writeSave()
+  await fightNotice()
+  if (await playBoss(evilMaauBoss)) {
+    await playScene('evilmaau-win')
+    const first = !state.flags.evilBeaten
+    state.flags.evilBeaten = true
+    if (!state.endings.includes('true')) state.endings.push('true')
+    state.act = 3
+    state.baseView = 'clicker'
+    if (first) {
+      notify({ kind: 'big', title: 'Act 3', text: 'Act 3 is not made yet. Wait for an update!' })
+      notify({ kind: 'big', title: 'Sequel?', text: 'Something else may be coming..' })
+    }
+  } else {
+    await playScene('evilmaau-lose')
+    if (!state.endings.includes('evilmaau')) state.endings.push('evilmaau')
+  }
 }
 
 export function enterHub() {

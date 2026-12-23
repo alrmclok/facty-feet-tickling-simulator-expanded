@@ -1,0 +1,11 @@
+# NEW: draft, rewrite freely
+bg reveal
+show evilmaau
+show facty @left
+show maau @right
+evilmaau: ..i only wanted to do it right.
+facty: you did it too right. he never agrees with me.
+hide evilmaau fadeout
+maau: so. about those slides.
+facty: ..ok. show me.
+end
