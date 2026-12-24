@@ -4,7 +4,7 @@ export const ui = {
   version: 'v2.0.0 (build step 5b)',
   blurb: 'Tickle Facty. Buy tools. Hire helpers. See what happens.',
   images: {
-    facty: '/images/characters/facty-neutral.png',
+    facty: '/images/characters/facty.png',
     feet: '/images/feet.png',
     clickBg: '/images/backgrounds/click.png',
   },

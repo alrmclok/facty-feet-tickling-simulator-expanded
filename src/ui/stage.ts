@@ -20,7 +20,7 @@ export function mountStage(parent: HTMLElement) {
   spot.append(feet)
 
   const facty = gameImg(ui.images.facty, 'Facty', 'stage-facty')
-  const cardboard = gameImg('/images/characters/facty-cardboard.png', 'Cardboard Facty', 'stage-facty')
+  const cardboard = gameImg('/images/characters/facty-cardboard.webp', 'Cardboard Facty', 'stage-facty')
   const stage = h('div', { class: 'stage' }, facty, cardboard, spot)
   // after Facty is freed, only the cardboard stays behind
   const swap = () => {

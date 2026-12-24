@@ -17,7 +17,7 @@ Put files in `public/`. Nothing in this project generates images.
 public/
   images/
     feet.png                      clickable feet (sits inside the hotspot)
-    characters/facty-neutral.png  Facty on the click stage
+    characters/facty.png          Facty on the click stage
     backgrounds/click.png         optional stage background
     items/<name>.png              one per tool (table below)
     helpers/<name>.png            one per helper (table below)

@@ -275,6 +275,7 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 - `function fmtRate(n: number): string`
 
 **src/core\orient.ts**
+- `function setFight(on: boolean)`
 - `async function syncOrientation()`
 - `function askLandscape(then: () => void)`
 - `function fightNotice(): Promise<void>`
@@ -525,7 +526,7 @@ export const ui = {
   version: 'v2.0.0 (build step 5b)',
   blurb: 'Tickle Facty. Buy tools. Hire helpers. See what happens.',
   images: {
-    facty: '/images/characters/facty-neutral.png',
+    facty: '/images/characters/facty.png',
     feet: '/images/feet.png',
     clickBg: '/images/backgrounds/click.png',
   },

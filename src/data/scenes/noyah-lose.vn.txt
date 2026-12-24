@@ -5,6 +5,6 @@ narrator: "Noyah takes back Facty and brings them to Maau,"
 hide noyah fadeout
 show maau @right fadein
 # NEW
-Facty [happy]: "Maau!"
+facty: "Maau!"
 narrator: "and they live back together without conflict nor trauma."
 narrator: "(good end)"

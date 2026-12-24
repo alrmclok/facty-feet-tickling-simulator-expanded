@@ -375,7 +375,7 @@ move Maau @center
 hide Maau fadeout
 hide Maau @offright        # slides out instead of fading
 
-Facty [shy]: "text"
+Facty: "text"
 Maau: "stays where last placed, same expression"
 narrator: "no portrait, no name box"
 shaded: "name box shows ???"
@@ -443,7 +443,7 @@ Naming rule: lowercase, dashes or underscores, no spaces.
 ```
 public/
   images/
-    characters/   facty-neutral.png, facty-happy.png, facty-shy.png, facty-mad.png,
+    characters/   facty.png, facty.png, facty.png, facty.png,
                   facty-cardboard.png, maau.png, evilmaau.png, yohan.png, noyah.png, shaded-figure.png
     backgrounds/  click.png, hub.png, hub-1.png ... hub-5.png, vn-<name>.png, boss-<id>.png
     items/        one file per item, names as listed in section 5 (none.png, feather.png, boop.png, ...)

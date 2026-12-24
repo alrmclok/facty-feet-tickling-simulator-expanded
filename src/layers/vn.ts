@@ -66,8 +66,8 @@ export function playScene(id: string): Promise<VnResult> {
       }
       if (expr && el.dataset.expr !== expr) {
         el.dataset.expr = expr
-        const file = who === 'facty' ? `facty-${expr}` : who === 'shaded' ? 'shaded-figure' : who
-        el.replaceChildren(gameImg(`/images/characters/${file}.png`, c.name, 'vn-img'))
+        const file = who === 'shaded' ? 'shaded-figure' : who
+        el.replaceChildren(gameImg(`/images/characters/${file}.webp`, c.name, 'vn-img'))
       }
       return el
     }

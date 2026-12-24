@@ -2,9 +2,9 @@ music vn
 show facty @left
 # NEW (whole exchange, with a slightly wrong Maau pet phrase: swap in the real one)
 shaded: "Comfy there, honey-bun?"
-Facty [sad]: "..who are you?"
+facty: "..who are you?"
 shaded: "Someone who wants you to stay a little longer."
-Facty [mad]: "I'm scared, but I'm still me."
+facty: "I'm scared, but I'm still me."
 shake
 show noyah @right fadein
 narrator: "And Noyah sets out -- immediately cornering the player in a battlefield to a fight."
