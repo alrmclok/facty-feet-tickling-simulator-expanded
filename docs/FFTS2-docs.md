@@ -264,3 +264,11 @@ Numbers: `src/data/bosses/evilmaau.ts`. Lines: `src/data/lines/evilmaau.ts`. Min
 
 - `music <key>` (idle, vn, hub, bedroom, aftermath), `music off`, `pitch 0.8` / `pitch 1`.
 - New optional files in public/sounds: music-hub.mp3, music-bedroom.mp3, music-aftermath.mp3. Fade: `crossfadeMs` in src/config/audio.ts.
+
+## Asset status (Dec 24, 2026)
+
+Have: boss-noyah and boss-evilmaau backgrounds; characters batter, evilmaau, facty-cardboard, facty, maau, noyah, shaded-figure, verity, yohan; items brush, feather, lightbulb, none; feet.png; og.png; idle, boss-noyah and boss-evilmaau music.
+
+Needed before release: backgrounds reveal, hub, hub-1 to hub-4; side characters used in scenes (bigron, dealer, ibu, judge, shrek, zacharie); music-vn.mp3; click.wav, attack.wav, orange.wav, beep.wav, done.mp3, wrong.mp3.
+
+Later: click.png, other items, helpers, map icons, CG, mole, falling, ad-1 to ad-5, music hub/bedroom/aftermath, tv-channel.mp3.

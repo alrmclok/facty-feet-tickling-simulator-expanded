@@ -30,6 +30,9 @@ function adBox(close: () => void) {
   )
 }
 
+const OW = ['ow!', 'rude, dear.', 'hey!!', 'my face..', 'stop that~']
+const NOPE = ['close them first~', 'nuh uh.', 'ads first, dear.']
+
 export const popups: MiniGame = {
   name: 'POP-UPS',
   how: 'Close every pop-up, then tap EvilMaau.',
@@ -37,11 +40,28 @@ export const popups: MiniGame = {
     let open = 0
     let hits = 0
     let stopped = false
+    let respawn = 0
+    const bubble = h('div', { class: 'mg-say' })
+    const react = (cls: 'ow' | 'nope', lines: string[]) => {
+      center.classList.remove('ow', 'nope')
+      void center.offsetWidth // restarts the animation
+      center.classList.add(cls)
+      bubble.textContent = lines[randomInt(lines.length)]
+      bubble.classList.remove('on')
+      void bubble.offsetWidth
+      bubble.classList.add('on')
+    }
     const center = tapButton('mg-center', '', () => {
-      if (open) return
+      if (respawn) return
+      if (open) return react('nope', NOPE)
+      react('ow', OW)
       ctx.hit()
       if (ctx.byCount && ++hits >= ctx.cfg.popupHits) return ctx.done()
-      spawn()
+      // a short pause so the reaction is visible
+      respawn = window.setTimeout(() => {
+        respawn = 0
+        spawn()
+      }, 300)
     })
     center.append(gameImg('/images/characters/evilmaau.webp', 'EvilMaau', 'boss-img'))
     const spawn = () => {
@@ -58,10 +78,11 @@ export const popups: MiniGame = {
         ctx.area.append(box)
       }
     }
-    ctx.area.append(center)
+    ctx.area.append(center, bubble)
     spawn()
     return () => {
       stopped = true
+      window.clearTimeout(respawn)
     }
   },
 }

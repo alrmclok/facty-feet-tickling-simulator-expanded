@@ -11,6 +11,19 @@ Read this first. It says where the project is. Then read FFTS2-code.md (what exi
 5. At the end of every step: update this roadmap, regenerate FFTS2-code.md with `python3 tools/gen-code-doc.py` (it reads the real source), and update FFTS2-design.md and FFTS2-docs.md if they changed.
 6. If anything in an older message or file conflicts with this roadmap or the design's "Revision 5" section, those win.
 
+## Handoff (Dec 24, 2026) - read this first
+
+This section is newer than the table and notes below.
+
+- Done and tested by the user from start to end: Act 1, Act 2, EvilMaau.
+- Delivered, still needs test: step 6 gallery and achievements (if not yet checked), Credits tab (names in src/data/credits.ts), music pass, pop-up reactions.
+- Now: step 7, tuning and assets.
+- Characters are .webp on a 752x1200 canvas. Facty has one image and is they/them.
+- Bosses are 165 bpm; phase 1 intro is 8.727 s, phase 2 is 2 s (user's edit in layers/boss.ts; keep it, ask for the file before editing).
+- Boss MIDI: onlinesequencer.net/3331511, credited, permission not confirmed; user has a backup.
+- Ideas not requested: CG gallery section, music-bedroom lines in evilmaau-retry.
+- Share preview: public/og.png exists, so the og:image tag in index.html must point to og.png.
+
 ## Where we are
 
 Last updated: Dec 23, 2026 (step 5a written, needs playtest). The design's "Revision 6" wins over older text.
