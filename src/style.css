@@ -870,7 +870,7 @@ img { -webkit-user-drag: none; pointer-events: none; }
 .mg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: min(100%, 42vh); margin: auto; }
 .mg-hole { aspect-ratio: 1; border: 3px solid #fff8; border-radius: 50%; background: #0007; cursor: pointer; }
 .mg-hole.up { background: url('/images/minigames/mole.png') center / cover, radial-gradient(#ffd36b, #a5642a); }
-.mg-center { position: absolute; inset: 25% 25%; border: 0; padding: 0; background: none; cursor: pointer; }
+.mg-center { position: absolute; inset: 12% 10%; border: 0; padding: 0; background: none; cursor: pointer; }
 .mg-popup { position: absolute; z-index: 1; display: flex; flex-direction: column; width: 62%; height: 28%; min-height: 96px; border: 3px solid #fff; border-radius: 8px; overflow: hidden; background: #fff; color: var(--ink); box-shadow: 0 6px 18px #0008; animation: mg-pop 0.25s ease-out; }
 .mg-ad-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 2px 2px 2px 8px; font-size: 0.75rem; font-weight: 800; color: #fff; background: linear-gradient(90deg, #0a2a8a, #3f8cf5); }
 .mg-ad-body { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 4px; text-align: center; font-weight: 800; line-height: 1.1; }
@@ -927,12 +927,4 @@ img { -webkit-user-drag: none; pointer-events: none; }
   .tool { width: 84px; padding: 4px; }
   .tool-img { width: 32px; height: 32px; }
 }
-/* pop-up game: EvilMaau reacts to taps */
-.mg-say { position: absolute; left: 50%; top: 14%; z-index: 2; translate: -50% 0; padding: 4px 12px; border-radius: 14px; background: #fff; color: var(--ink); font-weight: 800; white-space: nowrap; pointer-events: none; opacity: 0; }
-.mg-say.on { animation: mg-say 0.8s ease-out; }
-.mg-center.ow img, .mg-center.ow > * { animation: mg-ow 0.3s; }
-.mg-center.nope img, .mg-center.nope > * { animation: mg-nope 0.4s; }
-@keyframes mg-say { 0% { opacity: 0; scale: 0.6; } 20%, 75% { opacity: 1; scale: 1; } 100% { opacity: 0; } }
-@keyframes mg-ow { 30% { scale: 1.15 0.82; filter: sepia(1) saturate(5) hue-rotate(290deg); } 60% { scale: 0.92 1.08; translate: 6px 0; } }
-@keyframes mg-nope { 25% { translate: -8px 0; } 50% { translate: 8px 0; } 75% { translate: -5px 0; } }
-@media (prefers-reduced-motion: reduce) { .mg-center > * { animation: none !important; } }
+.mg-center.hit .boss-img { animation: boss-hit 0.15s; }

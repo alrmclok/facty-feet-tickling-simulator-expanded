@@ -140,3 +140,7 @@ These are suggestions from the end of step 1, not decisions.
 ## Music pass (needs test)
 
 - Crossfade, hub track, music off, pitch. Scenes edited: reveal, evilmaau-win.
+
+## Pop-up hit effect
+
+- Replaces the bubble reactions noted above: a pop-up game hit now only uses the normal boss flash (no dialogue, no shake). Needs test.
