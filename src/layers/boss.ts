@@ -162,7 +162,7 @@ export function playBoss(boss: BossDef, only?: GameId): Promise<boolean> {
       blocker.classList.remove('on')
       root.classList.toggle('p2', i > 0)
       title.textContent = `${boss.name} | Phase ${i + 1}`
-      setMode('intro', 2)
+      setMode('intro', i === 0 ? 8.727 : 3.636)
       say.textContent = pick(i ? lines.phase2 : lines.start)
       phaseEnd = modeEnd + phase().time
       const block = phase().block

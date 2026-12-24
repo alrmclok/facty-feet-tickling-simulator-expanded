@@ -8,9 +8,11 @@ import { clearUnread } from '../core/notifications'
 import { exportSave, importSave, resetSave } from '../core/save'
 import { changed, state } from '../core/state'
 import { h, icon } from './dom'
+import { credits } from '../data/credits'
+import { renderGallery } from './gallery'
 import { closeSheet, openSheet } from './sheets'
 
-export type PhoneTab = 'events' | 'achievements' | 'settings' | 'act'
+export type PhoneTab = 'events' | 'gallery' | 'achievements' | 'settings' | 'act' | 'credits'
 
 export function mountPhone(): { open: (tab?: PhoneTab) => void } {
   let tab: PhoneTab = 'events'
@@ -32,12 +34,13 @@ export function mountPhone(): { open: (tab?: PhoneTab) => void } {
   )
   document.body.append(panel)
 
-  const tabDefs: { id: PhoneTab | 'gallery' | 'act'; label: string; stub?: boolean }[] = [
+  const tabDefs: { id: PhoneTab; label: string }[] = [
     { id: 'events', label: 'Events' },
-    { id: 'gallery', label: 'Gallery', stub: true },
+    { id: 'gallery', label: 'Gallery' },
     { id: 'achievements', label: 'Achievements' },
     { id: 'settings', label: 'Settings' },
     { id: 'act', label: 'Act' },
+    { id: 'credits', label: 'Credits' },
   ]
   const tabBtns = tabDefs.map((t) => {
     const b = h('button', {
@@ -45,11 +48,8 @@ export function mountPhone(): { open: (tab?: PhoneTab) => void } {
       type: 'button',
       role: 'tab',
       text: t.label,
-      disabled: t.stub,
-      title: t.stub ? 'Coming in a later build step' : undefined,
       onclick: () => {
-        if (t.stub) return
-        tab = t.id as PhoneTab
+        tab = t.id
         render()
       },
     })
@@ -210,9 +210,10 @@ export function mountPhone(): { open: (tab?: PhoneTab) => void } {
       h('button', { class: 'btn big', type: 'button', text, disabled: on, onclick: go })
     body.append(
       h('div', { class: 'set-group buttons' },
-        pick('Act 1: Clicker', state.baseView === 'clicker', () => {
-          state.act = 1
+        pick(state.flags.evilBeaten ? 'Act 3: Clicker' : 'Act 1: Clicker', state.baseView === 'clicker', () => {
+          state.act = state.flags.evilBeaten ? 3 : 1
           state.baseView = 'clicker'
+          audio.playMusic('idle')
           changed()
           closeSheet()
         }),
@@ -221,12 +222,31 @@ export function mountPhone(): { open: (tab?: PhoneTab) => void } {
     )
   }
 
+  function renderCredits() {
+    let section = ''
+    for (const c of credits) {
+      if (c.section !== section) body.append(h('p', { class: 'summary', text: (section = c.section) }))
+      body.append(
+        h(
+          'div',
+          { class: 'list-item' },
+          h('div', { class: 'li-name', text: c.name }),
+          c.note ? h('div', { class: 'li-desc', text: c.note }) : null,
+          c.url ? h('a', { class: 'li-desc', href: c.url, target: '_blank', rel: 'noopener', text: c.url }) : null,
+        ),
+      )
+    }
+    body.append(h('p', { class: 'empty', text: 'Thanks for playing :3' }))
+  }
+
   function render() {
     body.replaceChildren()
     for (const [id, b] of tabBtns) b.classList.toggle('active', id === tab)
     if (tab === 'events') renderEvents()
+    else if (tab === 'gallery') renderGallery(body)
     else if (tab === 'achievements') renderAchievements()
     else if (tab === 'act') renderAct()
+    else if (tab === 'credits') renderCredits()
     else renderSettings()
   }
 

@@ -7,7 +7,7 @@ export default defineBoss({
   name: 'EvilMaau',
   music: 'evilmaau',
   lines: evilMaauLines,
-  bpm: 130, // placeholder until the song exists
+  bpm: 165, // placeholder until the song exists
   offset: 0,
   damage: 25,
   heal: 50,

@@ -8,7 +8,7 @@ export type Cmd =
   | { op: 'goto'; to: number }
   | { op: 'do'; name: string; arg: string }
 
-const simple = ['bg', 'music', 'sfx', 'fadeBlack', 'shake', 'flash', 'bond', 'setFlag', 'startBoss', 'win', 'lose', 'end']
+const simple = ['bg', 'music', 'pitch', 'sfx', 'fadeBlack', 'shake', 'flash', 'bond', 'setFlag', 'startBoss', 'win', 'lose', 'end']
 
 export function parseScript(file: string, src: string, known: string[]) {
   const code: Cmd[] = []

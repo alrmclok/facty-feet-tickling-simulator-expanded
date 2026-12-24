@@ -113,3 +113,17 @@ These are suggestions from the end of step 1, not decisions.
 - Characters moved to WebP; boss.ts now loads `.webp`.
 - Pop-up mini-game restyled as retro and shady ads (needs test).
 - Next: step 6. FFTS2-code.md needs regenerating.
+
+## Step 6 (written, needs test)
+
+- Gallery (Story, Bosses, Endings; locked show ???), replay without progress or stat changes, 4 new achievements, Act 3 clicker label. This replaces the "Gallery not built" notes above.
+- New: src/ui/gallery.ts. Changed: core/story.ts, ui/phone.ts, config/ui.ts.
+- Next: playtest, then step 7. Regenerate FFTS2-code.md.
+
+## Credits tab (needs test)
+
+- Phone has a Credits tab; entries are in src/data/credits.ts (placeholders to fill). Changed: ui/phone.ts.
+
+## Music pass (needs test)
+
+- Crossfade, hub track, music off, pitch. Scenes edited: reveal, evilmaau-win.

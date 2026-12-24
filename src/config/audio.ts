@@ -3,9 +3,13 @@ export const audioCfg = {
   music: {
     idle: '/sounds/idle.mp3',
     vn: '/sounds/music-vn.mp3',
+    hub: '/sounds/music-hub.mp3',
+    bedroom: '/sounds/music-bedroom.mp3',
+    aftermath: '/sounds/music-aftermath.mp3',
     noyah: '/sounds/music-boss-noyah.mp3',
     evilmaau: '/sounds/music-boss-evilmaau.mp3',
   },
+  crossfadeMs: 1000,
   sfx: {
     click: '/sounds/click.wav',
     attack: '/sounds/attack.wav',

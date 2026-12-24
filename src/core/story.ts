@@ -38,6 +38,26 @@ async function run(steps: () => Promise<void>) {
   }
 }
 
+// Replays never change progress or stats. Only achievements and seen marks may stay.
+export function replayScene(id: string) {
+  void run(async () => {
+    const flags = { ...state.flags }
+    await playScene(id)
+    state.flags = flags
+  })
+}
+
+export function replayBoss(id: 'noyah' | 'evilmaau') {
+  void run(async () => {
+    const stats = { ...state.stats, bestTimes: { ...state.stats.bestTimes } }
+    await fightNotice()
+    await playBoss(id === 'noyah' ? noyahBoss : evilMaauBoss)
+    // a first perfect phase still counts for its achievement
+    if (!stats.perfectPhases && state.stats.perfectPhases) stats.perfectPhases = 1
+    state.stats = stats
+  })
+}
+
 const noyah = () =>
   run(async () => {
     await playScene('act1-alarm')
@@ -100,6 +120,7 @@ function openHub() {
   state.flags.actTwoReached = true
   state.events['act-two'] = 'done'
   closeSheet()
+  audio.playMusic('idle')
   writeSave()
   changed()
 }

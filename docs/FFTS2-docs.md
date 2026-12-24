@@ -259,3 +259,8 @@ Numbers: `src/data/bosses/evilmaau.ts`. Lines: `src/data/lines/evilmaau.ts`. Min
 
 - Characters are `.webp` (752x1200 canvas). Backgrounds and CG are still `.png`.
 - Optional ad pictures: `public/images/minigames/ad-1.webp` to `ad-5.webp`, wide shape (about 800x320, cropped to fit). The picture covers the ad text. Edit ads in `ADS` in `src/minigames/popups.ts`.
+
+## Music commands
+
+- `music <key>` (idle, vn, hub, bedroom, aftermath), `music off`, `pitch 0.8` / `pitch 1`.
+- New optional files in public/sounds: music-hub.mp3, music-bedroom.mp3, music-aftermath.mp3. Fade: `crossfadeMs` in src/config/audio.ts.

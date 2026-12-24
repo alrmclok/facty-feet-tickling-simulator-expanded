@@ -7,7 +7,7 @@ export default defineBoss({
   name: 'Noyah',
   music: 'noyah',
   lines: noyahLines,
-  bpm: 120,
+  bpm: 165,
   offset: 0,
   damage: 25,
   heal: 50,

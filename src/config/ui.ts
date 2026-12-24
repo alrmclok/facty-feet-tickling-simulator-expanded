@@ -1,7 +1,7 @@
 // UI text and asset paths for the clicker.
 export const ui = {
   title: 'Facty Feet Tickling Simulator',
-  version: 'v2.0.0 (build step 5b)',
+  version: 'v2.0.0 (build step 6)',
   blurb: 'Tickle Facty. Buy tools. Hire helpers. See what happens.',
   images: {
     facty: '/images/characters/facty.webp',

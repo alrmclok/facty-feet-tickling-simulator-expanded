@@ -1,4 +1,5 @@
 bg reveal
+music bedroom
 show maau
 show facty
 narrator: same messy desk, same sock under the chair. but the pillow smells like nothing.
@@ -6,9 +7,12 @@ narrator: the real maau likes yuri more than yaoi. he has slides about it.
 facty: i've been really into yaoi lately. (a lie) you like yaoi more than yuri, right?
 maau: yes. of course. we have so much in common, dear.
 facty: ..i need to pee.
+music off
 narrator: the door locks by itself.
 hide maau
 show evilmaau
+music bedroom
+pitch 0.8
 evilmaau: and i was doing so well. the museum, the fish, that egg..
 facty: where is he.
 evilmaau: with yanty. he doesnt even miss you.

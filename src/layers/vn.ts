@@ -140,6 +140,8 @@ export function playScene(id: string): Promise<VnResult> {
             if (arg !== 'off') cg.replaceChildren(gameImg(`/images/cg/${arg}.png`, arg, 'vn-cg-img'))
             root.classList.toggle('cg', arg !== 'off')
           } else if (name === 'fadeBlack') root.classList.toggle('black', arg !== 'off')
+          else if (name === 'music' && arg === 'off') audio.stopMusic()
+          else if (name === 'pitch') audio.setPitch(Number(arg))
           else if (name === 'music' && arg in audioCfg.music) audio.playMusic(arg as keyof typeof audioCfg.music)
           else if (name === 'sfx' && !skipping && arg in audioCfg.sfx) audio.playSfx(arg as keyof typeof audioCfg.sfx)
           else if ((name === 'shake' || name === 'flash') && !skipping) restart(root, name)
@@ -196,6 +198,8 @@ export function playScene(id: string): Promise<VnResult> {
     layers.push('vn')
     document.body.append(root)
     root.focus()
+    // chapters use the hub track unless the script picks another
+    if (id.startsWith('hub-')) audio.playMusic('hub')
     next()
   })
 }

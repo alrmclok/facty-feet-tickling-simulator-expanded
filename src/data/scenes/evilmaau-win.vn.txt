@@ -1,5 +1,6 @@
 # NEW: draft, rewrite freely
 bg reveal
+music aftermath
 show evilmaau
 show facty @left
 show maau @right
