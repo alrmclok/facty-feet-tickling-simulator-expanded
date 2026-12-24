@@ -106,3 +106,10 @@ These are suggestions from the end of step 1, not decisions.
 - Numbers in `src/data/bosses/evilmaau.ts` are untested. New scenes (retry, win, lose) are drafts marked `# NEW`.
 - The clock pauses on transition cards. A math answer is worth 6 hits.
 - Winning sets Act 3 and shows two pop-ups. Gallery and achievements are step 6.
+
+## After 5b
+
+- 5a and 5b playtested: fine.
+- Characters moved to WebP; boss.ts now loads `.webp`.
+- Pop-up mini-game restyled as retro and shady ads (needs test).
+- Next: step 6. FFTS2-code.md needs regenerating.

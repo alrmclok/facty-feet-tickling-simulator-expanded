@@ -27,7 +27,7 @@ export function playBoss(boss: BossDef, only?: GameId): Promise<boolean> {
   const target = h(
     'button',
     { class: 'boss-target', type: 'button', 'aria-label': 'Attack ' + boss.name },
-    h('div', { class: 'boss-bop' }, gameImg(`/images/characters/${boss.id}.png`, boss.name, 'boss-img')),
+    h('div', { class: 'boss-bop' }, gameImg(`/images/characters/${boss.id}.webp`, boss.name, 'boss-img')),
   )
   const blocker = h('div', { class: 'boss-block' })
   const stage = h('div', { class: 'mg' })

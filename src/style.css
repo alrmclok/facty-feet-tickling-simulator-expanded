@@ -871,8 +871,19 @@ img { -webkit-user-drag: none; pointer-events: none; }
 .mg-hole { aspect-ratio: 1; border: 3px solid #fff8; border-radius: 50%; background: #0007; cursor: pointer; }
 .mg-hole.up { background: url('/images/minigames/mole.png') center / cover, radial-gradient(#ffd36b, #a5642a); }
 .mg-center { position: absolute; inset: 25% 25%; border: 0; padding: 0; background: none; cursor: pointer; }
-.mg-popup { position: absolute; z-index: 1; width: 52%; min-height: 20%; padding: 8px 44px 8px 10px; border-radius: 8px; border: 2px solid #2f5fe0; background: #fff; color: var(--ink); font-weight: 800; }
-.mg-close { position: absolute; top: 4px; right: 4px; width: 38px; height: 38px; border: 0; border-radius: 6px; background: var(--alert); color: #fff; font-weight: 800; cursor: pointer; }
+.mg-popup { position: absolute; z-index: 1; display: flex; flex-direction: column; width: 62%; height: 28%; min-height: 96px; border: 3px solid #fff; border-radius: 8px; overflow: hidden; background: #fff; color: var(--ink); box-shadow: 0 6px 18px #0008; animation: mg-pop 0.25s ease-out; }
+.mg-ad-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 2px 2px 2px 8px; font-size: 0.75rem; font-weight: 800; color: #fff; background: linear-gradient(90deg, #0a2a8a, #3f8cf5); }
+.mg-ad-body { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 4px; text-align: center; font-weight: 800; line-height: 1.1; }
+.mg-ad-cta { padding: 2px 14px; border-radius: 99px; font-size: 0.75rem; color: #fff; background: linear-gradient(#6fe06f, #1c9b3a); }
+.mg-ad-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mg-popup.shady { border-color: #ffd400; background: #ffe9f6; }
+.mg-popup.shady .mg-ad-bar { background: linear-gradient(90deg, #7a00c8, #ff2e88); }
+.mg-popup.shady .mg-ad-cta { color: #3b2500; background: linear-gradient(#fff27a, #ffb300); }
+.mg-popup.shady::after { content: 'FREE'; position: absolute; left: 4px; bottom: 4px; padding: 0 6px; border-radius: 4px; font-size: 0.65rem; font-weight: 800; color: #fff; background: var(--alert); transform: rotate(-12deg); animation: mg-blink 0.8s steps(2) infinite; pointer-events: none; }
+.mg-close { flex: none; width: 34px; height: 34px; border: 2px solid #fff; border-radius: 6px; background: var(--alert); color: #fff; font-weight: 800; cursor: pointer; }
+@keyframes mg-pop { from { scale: 0.4; opacity: 0; } }
+@keyframes mg-blink { 50% { opacity: 0.2; } }
+@media (prefers-reduced-motion: reduce) { .mg-popup, .mg-popup.shady::after { animation: none; } }
 .mg-field { position: relative; flex: 1; overflow: hidden; }
 .mg-me, .mg-fall { position: absolute; width: 44px; height: 44px; transform: translate(-50%, -50%); border-radius: 50%; }
 .mg-me { top: 88%; background: #7ee0ff; border: 3px solid #fff; }

@@ -252,3 +252,10 @@ Act 1 scripts are in `src/data/scenes/` (optional `public/sounds/music-vn.mp3`).
 ## EvilMaau (step 5b)
 
 Numbers: `src/data/bosses/evilmaau.ts`. Lines: `src/data/lines/evilmaau.ts`. Mini-games: `src/minigames/`, one file each. Optional files: `sounds/music-boss-evilmaau.mp3`, `sounds/tv-channel.mp3`, `images/characters/evilmaau.png`, `images/minigames/mole.png`, `images/minigames/falling.png`, `images/backgrounds/boss-evilmaau.png`. With `?debug`, the `MG:` buttons test one mini-game.
+
+---
+
+## Pop-up ads and WebP
+
+- Characters are `.webp` (752x1200 canvas). Backgrounds and CG are still `.png`.
+- Optional ad pictures: `public/images/minigames/ad-1.webp` to `ad-5.webp`, wide shape (about 800x320, cropped to fit). The picture covers the ad text. Edit ads in `ADS` in `src/minigames/popups.ts`.
