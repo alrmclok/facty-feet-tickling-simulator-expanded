@@ -11,6 +11,7 @@ export function showNotFound() {
         { class: 'card nf-card' },
         h('h1', { class: 'nf-code', text: '404' }),
         h('p', { class: 'nf-text', text: 'This page does not exist.' }),
+        h('a', { href: '/', text: 'Back to the game' }),
       ),
     ),
   )

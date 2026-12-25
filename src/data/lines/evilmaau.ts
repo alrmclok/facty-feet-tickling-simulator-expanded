@@ -1,6 +1,6 @@
 // NEW: draft lines, rewrite freely.
 export const evilMaauLines = {
-  start: ['Show me how much you want him back.'],
-  phase2: ['Fine. No more cute Maau.'],
-  healed: ['Aww, for me?', 'Thanks, dear.', 'Wrong one.'],
+  start: ['show me how much you want them back'],
+  phase2: ['fine no more cute moe maau'],
+  healed: ['aww for me??', 'Thanks yo', 'wrong one fool'],
 }

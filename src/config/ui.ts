@@ -6,7 +6,6 @@ export const ui = {
   images: {
     facty: '/images/characters/facty.webp',
     feet: '/images/feet.png',
-    clickBg: '/images/backgrounds/click.png',
   },
   trail: {
     maxNodes: 30,

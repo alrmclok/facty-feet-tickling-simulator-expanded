@@ -22,12 +22,18 @@ function adBox(close: () => void) {
   img.onerror = () => img.remove()
   img.src = `/images/minigames/${ad.img}.webp`
   body.append(img)
-  return h(
+  const box = h(
     'div',
     { class: 'mg-popup ' + ad.look },
     h('div', { class: 'mg-ad-bar' }, h('span', { text: ad.bar }), tapButton('mg-close', 'X', close)),
     body,
   )
+  // the window takes the picture's shape, so nothing is cropped
+  img.onload = () => {
+    box.style.setProperty('--ratio', String(img.naturalWidth / img.naturalHeight))
+    box.classList.add('fit')
+  }
+  return box
 }
 
 export const popups: MiniGame = {
@@ -64,8 +70,49 @@ export const popups: MiniGame = {
     }
     ctx.area.append(center)
     spawn()
+
+    // phase 2: the ads drift and bounce, and freeze while a finger is down
+    const drifts = !!ctx.area.closest('.boss.p2') && !matchMedia('(prefers-reduced-motion: reduce)').matches
+    const moves = new WeakMap<HTMLElement, { x: number; y: number; vx: number; vy: number }>()
+    const speed = () => (Math.random() < 0.5 ? -1 : 1) * (22 + randomInt(18)) // px per second
+    let held = false
+    let last = performance.now()
+    let frame = 0
+    const hold = () => (held = true)
+    const release = () => (held = false)
+    // one axis: move, and turn around at the edges
+    const step = (pos: number, v: number, min: number, max: number, dt: number): [number, number] => {
+      const next = pos + v * dt
+      if (next < min) return [min, Math.abs(v)]
+      if (next > max) return [max, -Math.abs(v)]
+      return [next, v]
+    }
+    const drift = (t: number) => {
+      const dt = Math.min(0.05, (t - last) / 1000)
+      last = t
+      if (!held)
+        ctx.area.querySelectorAll<HTMLElement>('.mg-popup').forEach((box) => {
+          const m = moves.get(box) ?? { x: 0, y: 0, vx: speed(), vy: speed() }
+          moves.set(box, m)
+          ;[m.x, m.vx] = step(m.x, m.vx, -box.offsetLeft, ctx.area.clientWidth - box.offsetWidth - box.offsetLeft, dt)
+          ;[m.y, m.vy] = step(m.y, m.vy, -box.offsetTop, ctx.area.clientHeight - box.offsetHeight - box.offsetTop, dt)
+          box.style.translate = `${m.x}px ${m.y}px`
+        })
+      frame = requestAnimationFrame(drift)
+    }
+    if (drifts) {
+      ctx.area.addEventListener('pointerdown', hold)
+      window.addEventListener('pointerup', release)
+      window.addEventListener('pointercancel', release)
+      frame = requestAnimationFrame(drift)
+    }
+
     return () => {
       stopped = true
+      cancelAnimationFrame(frame)
+      ctx.area.removeEventListener('pointerdown', hold)
+      window.removeEventListener('pointerup', release)
+      window.removeEventListener('pointercancel', release)
     }
   },
 }

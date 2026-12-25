@@ -19,7 +19,7 @@ This section is newer than the table and notes below.
 - Delivered, still needs test: step 6 gallery and achievements (if not yet checked), Credits tab (names in src/data/credits.ts), music pass, pop-up reactions.
 - Now: step 7, tuning and assets.
 - Characters are .webp on a 752x1200 canvas. Facty has one image and is they/them.
-- Bosses are 165 bpm; phase 1 intro is 8.727 s, phase 2 is 2 s (user's edit in layers/boss.ts; keep it, ask for the file before editing).
+- Bosses are 165 bpm; phase 1 intro is 8.727 s, phase 2 is 3.636 s (user's edit in layers/boss.ts; keep it, ask for the file before editing).
 - Boss MIDI: onlinesequencer.net/3331511, credited, permission not confirmed; user has a backup.
 - Ideas not requested: CG gallery section, music-bedroom lines in evilmaau-retry.
 - Share preview: public/og.png exists, so the og:image tag in index.html must point to og.png.
@@ -149,3 +149,28 @@ These are suggestions from the end of step 1, not decisions.
 
 - Full-screen start with optional backgrounds/start.webp (16:9, 1600x900). Mini-game cards take optional minigames/<id>.webp (4:3, 800x600): spam, whack, popups, dodge, math, alternate.
 - Not coded yet: wrong-press flash and shake, orange/red warnings, moving pop-ups in phase 2, UI overhaul.
+
+## UI overhaul, zip 1: fights (Dec 25, 2026, needs test)
+
+- Noyah tape warnings and glow, wrong-press flash and shake, trailing HP bar, red-black fight theme, drifting ads in phase 2, 44px close button.
+- All literal colors in style.css are now variables in :root (fight colors and timings are named; the rest are --c-<value>).
+- Changed: src/layers/boss.ts, src/minigames/popups.ts, src/style.css.
+- Next: zip 2 (start, 404, clicker, shop, phone, story, hub, toasts).
+
+## UI overhaul, zip 2 (Dec 25, 2026, needs test)
+
+- Tapes are always horizontal (top and bottom of the arena), stay through red, red dims the screen; new optional sounds/open.wav when tapping reopens.
+- TV card follows its picture ratio. CG always contain. No pulsing Start. Restyled clicker, sheets, toasts, story, hub, 404. Color variables renamed by screen.
+- Phase 2 intro is 3.636 s (confirmed; older 2 s note is wrong). Pronouns: Facty they/them, Maau and EvilMaau he/him.
+
+- Follow-up: desktop (900px+ wide) shows the tape left and right; pop-up ads follow their picture ratio (no crop). Needs test.
+
+- Added (needs test): fight pause on hidden tab, asset loading bar after Start (list built by vite.config.ts; restart dev server after adding files), result screen with Retry, "Reduce shaking and flashing" setting, wrong-press vibration.
+
+- Added (needs test): muffled music on red, screen-edge tint (glow under Noyah removed), boss entrance with name, damage numbers and sparks, desktop tape on window edges.
+
+- Changed (needs test): sparks removed, click counter back to original, status pill hidden (screen readers only), intro dim + fuse + 3-2-1 + TAP!/GO!, result screen music muffled.
+
+- VN expressions (needs test): <name>-<expr>.webp in images/characters, sticks until changed, resets on a new scene, bg change or re-show after hide; missing file or [neutral] shows the base.
+
+- Backgrounds are now click/boss-noyah/boss-evilmaau with -mobile and -desktop .png (rename the old ones). STOP fades out on reopen. Docs updated. Needs test. Design doc not edited.

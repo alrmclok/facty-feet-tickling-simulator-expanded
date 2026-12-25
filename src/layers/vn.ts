@@ -54,6 +54,30 @@ export function playScene(id: string): Promise<VnResult> {
       resolve(out)
     }
 
+    /** <file>-<expr>.webp, or the base <file>.webp for neutral and missing pictures. */
+    const setExpression = (el: HTMLElement, file: string, label: string, expr: string) => {
+      if ((el.dataset.expr ?? 'neutral') === expr) {
+        el.dataset.expr = expr
+        return
+      }
+      el.dataset.expr = expr
+      const base = `/images/characters/${file}.webp`
+      const url = expr === 'neutral' ? base : `/images/characters/${file}-${expr}.webp`
+      // swap only once loaded, so the old picture stays until then
+      const img = new Image()
+      img.alt = ''
+      img.draggable = false
+      img.onload = () => {
+        if (el.dataset.expr === expr) el.replaceChildren(h('div', { class: 'imgbox vn-img' }, img))
+      }
+      img.onerror = () => {
+        if (url === base) return el.replaceChildren(gameImg(base, label, 'vn-img'))
+        if (new URLSearchParams(location.search).has('debug')) console.warn('[vn] missing expression', url)
+        img.src = base
+      }
+      img.src = url
+    }
+
     const actor = (who: string, expr?: string) => {
       let el = actors.get(who)
       const c = characters.find((x) => x.id === who)!
@@ -63,12 +87,10 @@ export function playScene(id: string): Promise<VnResult> {
         cast.append(el)
         actors.set(who, el)
         expr ??= 'neutral'
+        el.append(gameImg(`/images/characters/${who === 'shaded' ? 'shaded-figure' : who}.webp`, c.name, 'vn-img'))
       }
-      if (expr && el.dataset.expr !== expr) {
-        el.dataset.expr = expr
-        const file = who === 'shaded' ? 'shaded-figure' : who
-        el.replaceChildren(gameImg(`/images/characters/${file}.webp`, c.name, 'vn-img'))
-      }
+      // an expression sticks until the script sets another one
+      if (expr) setExpression(el, who === 'shaded' ? 'shaded-figure' : who, c.name, expr.toLowerCase())
       return el
     }
 
@@ -100,7 +122,9 @@ export function playScene(id: string): Promise<VnResult> {
         else if (c.op === 'if') {
           if (!state.flags[c.flag]) pc = c.to
         } else if (c.op === 'char') {
-          const el = actor(c.who, c.expr)
+          // coming back after a hide starts from the base picture again
+          const back = c.act === 'show' && actors.get(c.who)?.classList.contains('gone')
+          const el = actor(c.who, c.expr ?? (back ? 'neutral' : undefined))
           void el.offsetWidth
           el.classList.toggle('fade', c.fade)
           if (c.pos) el.style.left = vn.positions[c.pos as keyof typeof vn.positions] + '%'
@@ -134,6 +158,7 @@ export function playScene(id: string): Promise<VnResult> {
           return
         } else {
           const { name, arg } = c
+          if (name === 'bg') for (const who of actors.keys()) actor(who, 'neutral') // new place, base faces
           if (name === 'bg') bg.replaceChildren(gameImg(`/images/backgrounds/${arg}.png`, '', 'vn-bg-img'))
           else if (name === 'cg') {
             // 'off' keeps the old picture in place so it can fade out

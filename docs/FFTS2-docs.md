@@ -18,13 +18,13 @@ public/
   images/
     feet.png                      clickable feet (sits inside the hotspot)
     characters/facty.png          Facty on the click stage
-    backgrounds/click.png         optional stage background
+    backgrounds/click-mobile.png, click-desktop.png              optional stage background
     items/<name>.png              one per tool (table below)
     helpers/<name>.png            one per helper (table below)
     minigames/                    later build steps
     icons/<place id>.png          map icons (hub-1..hub-4, reveal), square
     cg/<name>.png                 event CGs for the `cg` command
-    backgrounds/boss-<id>.png     fight background (boss-noyah, later boss-evilmaau)
+    backgrounds/boss-<id>-mobile.png, boss-<id>-desktop.png      fight backgrounds (noyah, evilmaau)
   sounds/
     idle.mp3                      idle music (loops)
     click.wav  done.mp3  beep.wav  wrong.mp3
@@ -215,7 +215,7 @@ Frutiger Aero (the v1 look): glossy blue buttons, frosted glass cards, a plain l
 | Alert | `#E5484D` | badge, reset, debug |
 
 - Font: Open Sans (400, 600, 800), bundled locally.
-- Colors and gradients are CSS variables at the top of `src/style.css`. The background color is `--sky`. An optional `click.png` background covers them.
+- Colors and gradients are CSS variables at the top of `src/style.css`. The background color is `--sky`. Optional click backgrounds cover them.
 - Icons come from the `lucide` package. Missing images are CSS placeholders.
 - Reduced motion is respected. Keyboard focus is visible.
 
@@ -245,13 +245,13 @@ Act 1 scripts are in `src/data/scenes/` (optional `public/sounds/music-vn.mp3`).
 
 - `cg <name>` shows `public/images/cg/<name>.png` over the background and characters. `cg off` returns to the scene. Cover in landscape, contain in portrait. Fade and dialogue box opacity: `cgFadeMs`, `cgBoxAlpha` in `src/config/vn.ts`.
 - Map icons: a missing PNG falls back to a lucide icon (`src/ui/hub.ts`). Locked places show a lock. A place file can set `img` to use another path.
-- Fight background: a missing file shows the red gradient. The clicker background is still `backgrounds/click.png`.
+- Fight background: a missing file shows the red gradient. Fight and clicker backgrounds: see the UI overhaul section.
 
 ---
 
 ## EvilMaau (step 5b)
 
-Numbers: `src/data/bosses/evilmaau.ts`. Lines: `src/data/lines/evilmaau.ts`. Mini-games: `src/minigames/`, one file each. Optional files: `sounds/music-boss-evilmaau.mp3`, `sounds/tv-channel.mp3`, `images/characters/evilmaau.png`, `images/minigames/mole.png`, `images/minigames/falling.png`, `images/backgrounds/boss-evilmaau.png`. With `?debug`, the `MG:` buttons test one mini-game.
+Numbers: `src/data/bosses/evilmaau.ts`. Lines: `src/data/lines/evilmaau.ts`. Mini-games: `src/minigames/`, one file each. Optional files: `sounds/music-boss-evilmaau.mp3`, `sounds/tv-channel.mp3`, `images/characters/evilmaau.png`, `images/minigames/mole.png`, `images/minigames/falling.png`, the boss-evilmaau backgrounds. With `?debug`, the `MG:` buttons test one mini-game.
 
 ---
 
@@ -267,8 +267,19 @@ Numbers: `src/data/bosses/evilmaau.ts`. Lines: `src/data/lines/evilmaau.ts`. Min
 
 ## Asset status (Dec 24, 2026)
 
-Have: boss-noyah and boss-evilmaau backgrounds; characters batter, evilmaau, facty-cardboard, facty, maau, noyah, shaded-figure, verity, yohan; items brush, feather, lightbulb, none; feet.png; og.png; idle, boss-noyah and boss-evilmaau music.
+Have: boss-noyah and boss-evilmaau backgrounds (rename to -mobile or -desktop); characters batter, evilmaau, facty-cardboard, facty, maau, noyah, shaded-figure, verity, yohan; items brush, feather, lightbulb, none; feet.png; og.png; idle, boss-noyah and boss-evilmaau music.
 
 Needed before release: backgrounds reveal, hub, hub-1 to hub-4; side characters used in scenes (bigron, dealer, ibu, judge, shrek, zacharie); music-vn.mp3; click.wav, attack.wav, orange.wav, beep.wav, done.mp3, wrong.mp3.
 
-Later: click.png, other items, helpers, map icons, CG, mole, falling, ad-1 to ad-5, music hub/bedroom/aftermath, tv-channel.mp3.
+Later: click-mobile/desktop.png, other items, helpers, map icons, CG, mole, falling, ad-1 to ad-5, music hub/bedroom/aftermath, tv-channel.mp3.
+
+---
+
+## UI overhaul (Dec 25, 2026)
+
+- **Backgrounds:** `click`, `boss-noyah` and `boss-evilmaau` each take `-mobile.png` and `-desktop.png` in `public/images/backgrounds/`. One missing: the other is used. Both missing: CSS. The old plain names are no longer read. Desktop means at least 900px wide and 501px tall.
+- **Colors and timing:** variables in `:root` of `src/style.css` (fight colors, flash, shake, tape size and speed, edge tint).
+- **Fights:** intro dim, fuse, 3-2-1 and TAP!/GO!; tapes top and bottom (mobile) or left and right (desktop), fading after STOP; edge tint; muffled music on STOP and results; pause on hidden tab; result screen with Retry; damage numbers. Status text is for screen readers only.
+- **Expressions:** `images/characters/<name>-<expr>.webp`, used with `Name [expr]:` or `show name [expr]`. Sticks until changed; resets on a new scene, `bg` change or re-show after `hide`; `[neutral]` or a missing file shows the base.
+- **Other:** loading bar after Start (file list built by `vite.config.ts`, restart dev after adding files), "Reduce shaking and flashing" setting, optional `sounds/open.wav`, mini-game card and pop-up ads keep their picture ratio, CG is contain.
+

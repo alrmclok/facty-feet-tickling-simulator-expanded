@@ -19,6 +19,7 @@ export const audioCfg = {
     beep: '/sounds/beep.wav',
     wrong: '/sounds/wrong.wav',
     stop: '/sounds/stop.wav',
+    open: '/sounds/open.wav',
     tv: '/sounds/tv-channel.wav',
   },
   defaultVolume: { master: 0.8, music: 0.6, sfx: 0.8 },

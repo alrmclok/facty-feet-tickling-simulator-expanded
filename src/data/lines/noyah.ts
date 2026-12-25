@@ -1,9 +1,9 @@
 // NEW: draft lines, rewrite freely.
 export const noyahLines = {
-  start: ['Step away from Facty.', 'You bought the WHAT?'],
-  orange: ['Watch it..', 'Hands. Careful.'],
-  red: ['STOP.', 'Try me.'],
-  healed: ['Thanks for the snack.', 'Can you not read red?'],
-  block: ['No peeking!', 'Find the buttons, genius.'],
-  phase2: ['Okay. No more being nice.'],
+  start: ['move away from facty', 'you bought the WHAT?'],
+  orange: ['wow watch it', 'careful yo'],
+  red: ['STOP', 'why wont you click'],
+  healed: ['thanks for the heal', 'can you not hear red?'],
+  block: ['lol im blocking you', 'click the buttons genious'],
+  phase2: ['okay no more kind yohan'],
 }

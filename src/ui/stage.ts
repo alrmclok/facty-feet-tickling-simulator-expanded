@@ -1,3 +1,4 @@
+import { watchBackground } from './background'
 import { hotspot } from '../config/hotspot'
 import { ui } from '../config/ui'
 import { bus } from '../core/bus'
@@ -83,6 +84,9 @@ export function mountBackdrop(parent: HTMLElement) {
   bg.className = 'screen-bg'
   bg.alt = ''
   bg.draggable = false
-  bg.onload = () => parent.prepend(bg)
-  bg.src = ui.images.clickBg
+  watchBackground('click', (url) => {
+    if (!url) return bg.remove()
+    bg.src = url
+    parent.prepend(bg)
+  })
 }

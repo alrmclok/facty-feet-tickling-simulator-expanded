@@ -7,6 +7,23 @@ let music: HTMLAudioElement | null = null
 let musicKey = ''
 const cache = new Map<string, HTMLAudioElement>()
 
+// Web Audio is only used to muffle boss music. Without it the music plays as usual.
+let ctx: AudioContext | null = null
+let filter: BiquadFilterNode | null = null
+const OPEN_HZ = 20000
+const MUFFLED_HZ = 450
+
+function route(el: HTMLAudioElement) {
+  if (ctx?.state !== 'running') return // a sleeping context would silence the track
+  if (!filter) {
+    filter = ctx.createBiquadFilter()
+    filter.type = 'lowpass'
+    filter.frequency.value = OPEN_HZ
+    filter.connect(ctx.destination)
+  }
+  ctx.createMediaElementSource(el).connect(filter)
+}
+
 const level = (channel: 'music' | 'sfx') => state.settings.master * state.settings[channel]
 
 function get(url: string): HTMLAudioElement {
@@ -50,6 +67,8 @@ export const audio = {
   /** Call from a user tap: browsers only allow sound after a tap. */
   unlock() {
     unlocked = true
+    ctx ??= window.AudioContext ? new AudioContext() : null
+    void ctx?.resume()
   },
   playSfx(key: keyof typeof audioCfg.sfx, rate = 1) {
     if (!unlocked) return
@@ -71,7 +90,20 @@ export const audio = {
     musicKey = key
     const next = new Audio(audioCfg.music[key])
     next.loop = true
-    swap(next, key === 'noyah' || key === 'evilmaau')
+    const boss = key === 'noyah' || key === 'evilmaau'
+    if (boss) route(next)
+    audio.muffle(false)
+    swap(next, boss)
+  },
+  muffle(on: boolean) {
+    if (ctx) filter?.frequency.setTargetAtTime(on ? MUFFLED_HZ : OPEN_HZ, ctx.currentTime, 0.04)
+  },
+  pauseMusic() {
+    music?.pause()
+  },
+  resumeMusic() {
+    void ctx?.resume()
+    music?.play().catch(() => {})
   },
   stopMusic() {
     musicKey = ''
