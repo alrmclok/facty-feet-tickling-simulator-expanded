@@ -144,3 +144,8 @@ These are suggestions from the end of step 1, not decisions.
 ## Pop-up hit effect
 
 - Replaces the bubble reactions noted above: a pop-up game hit now only uses the normal boss flash (no dialogue, no shake). Needs test.
+
+## Start screen and card art (needs test)
+
+- Full-screen start with optional backgrounds/start.webp (16:9, 1600x900). Mini-game cards take optional minigames/<id>.webp (4:3, 800x600): spam, whack, popups, dodge, math, alternate.
+- Not coded yet: wrong-press flash and shake, orange/red warnings, moving pop-ups in phase 2, UI overhaul.

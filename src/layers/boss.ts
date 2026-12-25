@@ -88,7 +88,12 @@ export function playBoss(boss: BossDef, only?: GameId): Promise<boolean> {
       endGame()
       game = draw()
       const seconds = boss.mini!.card
-      card.replaceChildren(h('b', { text: miniGames[game].name }), h('span', { text: miniGames[game].how }))
+      // optional picture per mini-game: public/images/minigames/<id>.webp
+      const art = h('img', { class: 'mg-card-art', alt: '' })
+      art.onerror = () => art.remove()
+      art.src = `/images/minigames/${game}.webp`
+      const text = h('div', { class: 'mg-card-text' }, h('b', { text: miniGames[game].name }), h('span', { text: miniGames[game].how }))
+      card.replaceChildren(art, text)
       card.classList.add('on')
       audio.playSfx('tv')
       phaseEnd += seconds // the clock waits while the card is up
@@ -145,7 +150,10 @@ export function playBoss(boss: BossDef, only?: GameId): Promise<boolean> {
         audio.playSfx('orange')
         say.textContent = pick(lines.orange!)
       }
-      if (m === 'red') say.textContent = pick(lines.red!)
+      if (m === 'red') {
+        audio.playSfx('stop')
+        say.textContent = pick(lines.red!)
+      }
       if (m === 'safe') say.textContent = ''
     }
 

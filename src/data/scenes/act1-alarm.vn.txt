@@ -1,4 +1,3 @@
-# Lines marked NEW are not from newffts.txt. Rewrite or delete them.
 music vn
 fadeBlack on
 sfx beep

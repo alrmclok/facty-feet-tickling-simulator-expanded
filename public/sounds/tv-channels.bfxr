@@ -1,0 +1,18 @@
+{
+  "synth_type": "Glitchr",
+  "version": "1.0.0",
+  "file_name": "Random1",
+  "params": {
+    "masterVolume": 0.5,
+    "seed": 0.17,
+    "duration": 1.14,
+    "pitch": 0.7951666841684027,
+    "fragment": 0.021704928533075818,
+    "repeat": 0.8659423365823872,
+    "chaos": 0.44133894882379565,
+    "dropout": 0.3802670991876005,
+    "crush": 0.49048516590365066,
+    "rate": 0.47886020734100854,
+    "mode": 1
+  }
+}

@@ -10,7 +10,8 @@ Stack: Vite 6, TypeScript (strict, noUnusedLocals), Tailwind CSS v4 (via `@tailw
 src/  main.ts
 src/config/  audio.ts, economy.ts, encounter.ts, hotspot.ts, paths.ts, ui.ts, vn.ts
 src/core/  audio.ts, bus.ts, content.ts, define.ts, game.ts, layers.ts, notifications.ts, numberFormat.ts, orient.ts, save.ts, state.ts, story.ts, vnParse.ts
-src/data/achievements/  (8 files, one entry each): beat-noyah, first-tickle, foot-fanatic, owned-everything, perfect-phase, six-seven, tickle-legend, warming-up
+src/data/  credits.ts
+src/data/achievements/  (12 files, one entry each): beat-evilmaau, beat-noyah, ending-evilmaau, ending-good, ending-true, first-tickle, foot-fanatic, owned-everything, perfect-phase, six-seven, tickle-legend, warming-up
 src/data/bosses/  (2 files, one entry each): evilmaau, noyah
 src/data/characters/  (14 files, one entry each): batter, bigron, dealer, evilmaau, facty, ibu, judge, maau, noyah, shaded, shrek, verity, yohan, zacharie
 src/data/events/  (3 files, one entry each): act-two, defeat-noyah, free-facty
@@ -22,7 +23,7 @@ src/data/upgrades/  (1 files, one entry each): click-modifier
 src/debug/  debug.ts
 src/layers/  boss.ts, vn.ts
 src/minigames/  alternate.ts, dodge.ts, index.ts, math.ts, popups.ts, spam.ts, types.ts, whack.ts
-src/ui/  dom.ts, hub.ts, hud.ts, notFound.ts, phone.ts, sheets.ts, shop.ts, stage.ts, start.ts, toasts.ts, toolbar.ts, visible.ts
+src/ui/  dom.ts, gallery.ts, hub.ts, hud.ts, notFound.ts, phone.ts, sheets.ts, shop.ts, stage.ts, start.ts, toasts.ts, toolbar.ts, visible.ts
 src/style.css, index.html, vite.config.ts, vercel.json, tsconfig.json, package.json, tools/gen-code-doc.py
 ```
 
@@ -197,7 +198,7 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 ### Core (src/core)
 
 **src/core\audio.ts**
-- `audio` object: `unlock()`, `playSfx(key: keyof typeof audioCfg.sfx, rate = 1)`, `playMusic(key: keyof typeof audioCfg.music)`, `refreshVolume()`
+- `audio` object: `unlock()`, `playSfx(key: keyof typeof audioCfg.sfx, rate = 1)`, `playMusic(key: keyof typeof audioCfg.music)`, `stopMusic()`, `setPitch(rate: number)`, `refreshVolume()`
 
 **src/core\bus.ts**
 - `bus` object: `on(name: string, fn: Fn)`, `emit(name: string, data?: unknown)`
@@ -301,6 +302,8 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 - `function spend(amount: number): boolean`
 
 **src/core\story.ts**
+- `function replayScene(id: string)`
+- `function replayBoss(id: 'noyah' | 'evilmaau')`
 - `const placeOpen = (p: PlaceDef) =>`
 - `function playPlace(p: PlaceDef)`
 - `function enterHub()`
@@ -319,6 +322,9 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 - `function gameImg(src: string | undefined, label: string, cls = ''): HTMLElement`
 - `const clear = (el: HTMLElement) => el.replaceChildren()`
 
+**src/ui\gallery.ts**
+- `function renderGallery(body: HTMLElement)`
+
 **src/ui\hub.ts**
 - `function mountHub(screen: HTMLElement)`
 
@@ -330,7 +336,7 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 - `function showNotFound()`
 
 **src/ui\phone.ts**
-- `type PhoneTab = 'events' | 'achievements' | 'settings' | 'act'`
+- `type PhoneTab = 'events' | 'gallery' | 'achievements' | 'settings' | 'act' | 'credits'`
 - `function mountPhone(): { open: (tab?: PhoneTab) => void }`
 
 **src/ui\sheets.ts**
@@ -426,17 +432,23 @@ export const audioCfg = {
   music: {
     idle: '/sounds/idle.mp3',
     vn: '/sounds/music-vn.mp3',
+    hub: '/sounds/music-hub.mp3',
+    bedroom: '/sounds/music-bedroom.mp3',
+    aftermath: '/sounds/music-aftermath.mp3',
     noyah: '/sounds/music-boss-noyah.mp3',
     evilmaau: '/sounds/music-boss-evilmaau.mp3',
   },
+  crossfadeMs: 1000,
+  tvCount: 3,
   sfx: {
     click: '/sounds/click.wav',
     attack: '/sounds/attack.wav',
     orange: '/sounds/orange.wav',
-    buy: '/sounds/done.mp3',
+    buy: '/sounds/done.wav',
     beep: '/sounds/beep.wav',
-    wrong: '/sounds/wrong.mp3',
-    tv: '/sounds/tv-channel.mp3',
+    wrong: '/sounds/wrong.wav',
+    stop: '/sounds/stop.wav',
+    tv: '/sounds/tv-channel.wav',
   },
   defaultVolume: { master: 0.8, music: 0.6, sfx: 0.8 },
 }
@@ -523,10 +535,10 @@ export function isAllowedPath(path: string): boolean {
 // UI text and asset paths for the clicker.
 export const ui = {
   title: 'Facty Feet Tickling Simulator',
-  version: 'v2.0.0 (build step 5b)',
+  version: 'v2.0.0 (build step 6)',
   blurb: 'Tickle Facty. Buy tools. Hire helpers. See what happens.',
   images: {
-    facty: '/images/characters/facty.png',
+    facty: '/images/characters/facty.webp',
     feet: '/images/feet.png',
     clickBg: '/images/backgrounds/click.png',
   },

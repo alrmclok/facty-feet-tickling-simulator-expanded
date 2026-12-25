@@ -16,12 +16,17 @@ export function showStart(): Promise<void> {
         resolve()
       },
     })
+    // optional picture: without it the plain gradient shows
+    const art = h('img', { class: 'start-art', alt: '' })
+    art.onerror = () => art.remove()
+    art.src = '/images/backgrounds/start.webp'
     const overlay = h(
       'div',
       { class: 'start', role: 'dialog', 'aria-modal': 'true', 'aria-label': ui.title },
+      art,
       h(
         'div',
-        { class: 'start-card' },
+        { class: 'start-panel' },
         h('h1', { class: 'start-title', text: ui.title }),
         h('p', { class: 'start-blurb', text: ui.blurb }),
         saved

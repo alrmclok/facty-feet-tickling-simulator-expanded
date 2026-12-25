@@ -53,7 +53,10 @@ export const audio = {
   },
   playSfx(key: keyof typeof audioCfg.sfx, rate = 1) {
     if (!unlocked) return
-    const url = audioCfg.sfx[key]
+    const url =
+    key === 'tv'
+      ? `/sounds/tv-channel-${1 + Math.floor(Math.random() * audioCfg.tvCount)}.wav`
+      : audioCfg.sfx[key]
     const node = get(url).cloneNode() as HTMLAudioElement
     node.volume = Math.max(0, Math.min(1, level('sfx')))
     node.preservesPitch = false
