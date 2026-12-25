@@ -23,7 +23,7 @@ src/data/upgrades/  (1 files, one entry each): click-modifier
 src/debug/  debug.ts
 src/layers/  boss.ts, vn.ts
 src/minigames/  alternate.ts, dodge.ts, index.ts, math.ts, popups.ts, spam.ts, types.ts, whack.ts
-src/ui/  background.ts, dom.ts, gallery.ts, hub.ts, hud.ts, loading.ts, notFound.ts, phone.ts, sheets.ts, shop.ts, stage.ts, start.ts, toasts.ts, toolbar.ts, visible.ts
+src/ui/  background.ts, dom.ts, gallery.ts, hub.ts, hud.ts, notFound.ts, phone.ts, sheets.ts, shop.ts, stage.ts, start.ts, toasts.ts, toolbar.ts, visible.ts
 src/style.css, index.html, vite.config.ts, vercel.json, tsconfig.json, package.json, tools/gen-code-doc.py
 ```
 
@@ -67,7 +67,7 @@ export interface GameState {
     bestCps: number
     perfectPhases: number
   }
-  settings: { master: number; music: number; sfx: number; trail: boolean; numbers: boolean; calm: boolean }
+  settings: { master: number; music: number; sfx: number; trail: boolean; numbers: boolean }
 }
 ```
 
@@ -197,13 +197,13 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 
 ### Core (src/core)
 
-**src/core/audio.ts**
+**src/core\audio.ts**
 - `audio` object: `unlock()`, `playSfx(key: keyof typeof audioCfg.sfx, rate = 1)`, `playMusic(key: keyof typeof audioCfg.music)`, `muffle(on: boolean)`, `pauseMusic()`, `resumeMusic()`, `stopMusic()`, `setPitch(rate: number)`, `refreshVolume()`
 
-**src/core/bus.ts**
+**src/core\bus.ts**
 - `bus` object: `on(name: string, fn: Fn)`, `emit(name: string, data?: unknown)`
 
-**src/core/content.ts**
+**src/core\content.ts**
 - `const items = load<ItemDef>(import.meta.glob('../data/items/*.ts', { eager: true }))`
 - `const helpers = load<HelperDef>(import.meta.glob('../data/helpers/*.ts', { eager: true }))`
 - `const upgrades = load<UpgradeDef>(import.meta.glob('../data/upgrades/*.ts', { eager: true }))`
@@ -216,7 +216,7 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 - `const helperById = (id: string) => helpers.find((h) => h.id === id)`
 - `const modifierUpgrade = upgrades.find((u) => u.id === 'click-modifier')`
 
-**src/core/define.ts**
+**src/core\define.ts**
 - `type Tier = 'early' | 'grind' | 'post'`
 - `interface ItemDef`
 - `interface HelperDef`
@@ -238,7 +238,7 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 - `const defineAchievement = (d: AchievementDef) => d`
 - `const defineEvent = (d: EventDef) => d`
 
-**src/core/game.ts**
+**src/core\game.ts**
 - `const modifierMult = () =>`
 - `const toolPower = () => itemById(state.equipped)?.power ?? 1`
 - `const clickValue = () => toolPower() * modifierMult()`
@@ -261,28 +261,28 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 - `const totalBuyableTools = () => items.filter((i) => i.id !== 'none').length`
 - `const totalHelpers = () => helpers.length`
 
-**src/core/layers.ts**
+**src/core\layers.ts**
 - `layers` object: `push(name: string)`, `pop()`, `setBossLive(on: boolean)`, `setVnLive(on: boolean)`, `consumeRefreshFlags()`
 
-**src/core/notifications.ts**
+**src/core\notifications.ts**
 - `interface Notice`
 - `function notify(n: Notice)`
 - `const unreadCount = () => unread`
 - `function clearUnread()`
 
-**src/core/numberFormat.ts**
+**src/core\numberFormat.ts**
 - `function fmt(n: number): string`
 - `function clamp(n: number): number`
 - `function fmtRate(n: number): string`
 
-**src/core/orient.ts**
+**src/core\orient.ts**
 - `function setFight(on: boolean)`
 - `async function syncOrientation()`
 - `function askLandscape(then: () => void)`
 - `function fightNotice(): Promise<void>`
 - `function mountOrientation()`
 
-**src/core/save.ts**
+**src/core\save.ts**
 - `const SAVE_KEY = 'ffts2-save'`
 - `function hasSave(): boolean`
 - `function loadSave(): boolean`
@@ -292,7 +292,7 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 - `function importSave(text: string): boolean`
 - `function startAutosave()`
 
-**src/core/state.ts**
+**src/core\state.ts**
 - `const SAVE_VERSION = 1`
 - `function freshState(): GameState`
 - `let state: GameState = freshState()`
@@ -301,7 +301,7 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 - `function addClicks(amount: number)`
 - `function spend(amount: number): boolean`
 
-**src/core/story.ts**
+**src/core\story.ts**
 - `function replayScene(id: string)`
 - `function replayBoss(id: 'noyah' | 'evilmaau')`
 - `const placeOpen = (p: PlaceDef) =>`
@@ -310,71 +310,68 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 - `function startEvent(id: string)`
 - `function mountStory()`
 
-**src/core/vnParse.ts**
+**src/core\vnParse.ts**
 - `type Cmd =`
 - `function parseScript(file: string, src: string, known: string[])`
 
 ### UI (src/ui)
 
-**src/ui/background.ts**
+**src/ui\background.ts**
 - `function watchBackground(name: string, apply: (url: string | null) => void)`
 
-**src/ui/dom.ts**
+**src/ui\dom.ts**
 - `function h<K extends keyof HTMLElementTagNameMap>(`
 - `function icon(node: IconNode, size = 18): SVGElement`
 - `function gameImg(src: string | undefined, label: string, cls = ''): HTMLElement`
 - `const clear = (el: HTMLElement) => el.replaceChildren()`
 
-**src/ui/gallery.ts**
+**src/ui\gallery.ts**
 - `function renderGallery(body: HTMLElement)`
 
-**src/ui/hub.ts**
+**src/ui\hub.ts**
 - `function mountHub(screen: HTMLElement)`
 
-**src/ui/hud.ts**
+**src/ui\hud.ts**
 - `interface HudActions`
 - `function mountHud(parent: HTMLElement, actions: HudActions)`
 
-**src/ui/loading.ts**
-- `async function preload()`
-
-**src/ui/notFound.ts**
+**src/ui\notFound.ts**
 - `function showNotFound()`
 
-**src/ui/phone.ts**
+**src/ui\phone.ts**
 - `type PhoneTab = 'events' | 'gallery' | 'achievements' | 'settings' | 'act' | 'credits'`
 - `function mountPhone(): { open: (tab?: PhoneTab) => void }`
 
-**src/ui/sheets.ts**
+**src/ui\sheets.ts**
 - `function initSheets()`
 - `function openSheet(el: HTMLElement)`
 - `function closeSheet()`
 
-**src/ui/shop.ts**
+**src/ui\shop.ts**
 - `function mountShop(): { open: () => void }`
 
-**src/ui/stage.ts**
+**src/ui\stage.ts**
 - `function mountStage(parent: HTMLElement)`
 - `function mountBackdrop(parent: HTMLElement)`
 
-**src/ui/start.ts**
+**src/ui\start.ts**
 - `function showStart(): Promise<void>`
 
-**src/ui/toasts.ts**
+**src/ui\toasts.ts**
 - `function mountToasts()`
 
-**src/ui/toolbar.ts**
+**src/ui\toolbar.ts**
 - `function mountToolbar(parent: HTMLElement)`
 
-**src/ui/visible.ts**
+**src/ui\visible.ts**
 - `function visible<T extends { id: string }>(all: T[], owned: string[]): T[]`
 
 ### Layers (src/layers)
 
-**src/layers/boss.ts**
+**src/layers\boss.ts**
 - `function playBoss(boss: BossDef, only?: GameId): Promise<boolean>`
 
-**src/layers/vn.ts**
+**src/layers\vn.ts**
 - `const scripts = new Map(`
 - `const scriptErrors = () => [...scripts.values()].flatMap((s) => s.errors)`
 - `type VnResult = { result: 'win' | 'lose' | null; bond: boolean }`
@@ -382,36 +379,36 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 
 ### Debug (src/debug)
 
-**src/debug/debug.ts**
+**src/debug\debug.ts**
 - `function mountDebug()`
 
 ### Mini-games (src/minigames)
 
-**src/minigames/alternate.ts**
+**src/minigames\alternate.ts**
 - `const alternate: MiniGame =`
 
-**src/minigames/dodge.ts**
+**src/minigames\dodge.ts**
 - `const dodge: MiniGame =`
 
-**src/minigames/index.ts**
+**src/minigames\index.ts**
 - `const miniGames: Record<GameId, MiniGame> = { spam, whack, popups, dodge, math, alternate }`
 
-**src/minigames/math.ts**
+**src/minigames\math.ts**
 - `const math: MiniGame =`
 
-**src/minigames/popups.ts**
+**src/minigames\popups.ts**
 - `const popups: MiniGame =`
 
-**src/minigames/spam.ts**
+**src/minigames\spam.ts**
 - `const spam: MiniGame = { name: 'SPAM CLICK', how: 'Tap EvilMaau as fast as you can!', start: () => () => {} }`
 
-**src/minigames/types.ts**
+**src/minigames\types.ts**
 - `interface MiniCtx`
 - `interface MiniGame`
 - `function tapButton(cls: string, text: string, fn: () => void)`
 - `const randomInt = (n: number) => Math.floor(Math.random() * n)`
 
-**src/minigames/whack.ts**
+**src/minigames\whack.ts**
 - `const whack: MiniGame =`
 
 `src/ui/dom.ts` also exports `h(tag, props = {}, ...kids)`: element builder. Props: `class`, `text`, `on<event>` handlers, anything else becomes an attribute. Kids are Nodes or strings (null/false skipped).
@@ -431,7 +428,7 @@ Payloads: `notice` carries a `Notice` (`kind: 'toast' | 'big'`, `title`, `text?`
 
 ## 7. Config files (all values are current)
 
-**src/config/audio.ts**
+**src/config\audio.ts**
 ```ts
 // Audio files. All optional: a missing file is silently skipped.
 export const audioCfg = {
@@ -461,7 +458,7 @@ export const audioCfg = {
 }
 ```
 
-**src/config/economy.ts**
+**src/config\economy.ts**
 ```ts
 // Economy numbers. Everything here is tunable.
 export const economy = {
@@ -488,7 +485,7 @@ export const economy = {
 }
 ```
 
-**src/config/encounter.ts**
+**src/config\encounter.ts**
 ```ts
 // Random encounter chance, carried over from v1. Values are percent.
 // Slow dread alternative: start 0.2, step 0.1, cap 5, pity 200.
@@ -500,7 +497,7 @@ export const encounter = {
 }
 ```
 
-**src/config/hotspot.ts**
+**src/config\hotspot.ts**
 ```ts
 // Clickable feet area. Edit by hand.
 // Values are percent of the Facty stage: left/top are the top-left corner,
@@ -513,7 +510,7 @@ export const hotspot = {
 }
 ```
 
-**src/config/paths.ts**
+**src/config\paths.ts**
 ```ts
 // Only these paths load the game. Case is ignored, a trailing slash is ignored,
 // and the encoded form (%3B) is decoded first.
@@ -537,7 +534,7 @@ export function isAllowedPath(path: string): boolean {
 }
 ```
 
-**src/config/ui.ts**
+**src/config\ui.ts**
 ```ts
 // UI text and asset paths for the clicker.
 export const ui = {
@@ -558,7 +555,7 @@ export const ui = {
 }
 ```
 
-**src/config/vn.ts**
+**src/config\vn.ts**
 ```ts
 export const vn = {
   typeMs: 28, // per character
