@@ -187,7 +187,7 @@ export function playBoss(boss: BossDef, only?: GameId): Promise<boolean> {
       pop('+' + Math.ceil(Math.min(boss.heal, phase().hp - hp)), 'heal')
       hp = Math.min(phase().hp, hp + boss.heal)
       wrong += 1
-      if (!state.settings.calm) navigator.vibrate?.(60)
+      navigator.vibrate?.(60)
       state.stats.wrongAttacks += 1
       audio.playSfx('wrong')
       say.textContent = pick(lines.healed)
