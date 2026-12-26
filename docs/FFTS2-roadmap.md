@@ -174,3 +174,12 @@ These are suggestions from the end of step 1, not decisions.
 - VN expressions (needs test): <name>-<expr>.webp in images/characters, sticks until changed, resets on a new scene, bg change or re-show after hide; missing file or [neutral] shows the base.
 
 - Backgrounds are now click/boss-noyah/boss-evilmaau with -mobile and -desktop .png (rename the old ones). STOP fades out on reopen. Docs updated. Needs test. Design doc not edited.
+
+## VN positions and characters (Dec 26, 2026, needs test)
+
+- `show` places at once (no spot: center if not on screen). `move` and `hide @spot` slide. Character slots removed.
+- Characters live in one file, src/data/characters.ts (run `python3 tools/merge-characters.py` once).
+- New: `python3 tools/list-items.py [items|helpers]` lists entries by order.
+- FFTS2-code.md needs regenerating.
+
+- `fadeBlack` now fades (needs test). Time: `fadeMs` in src/config/vn.ts.

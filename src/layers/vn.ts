@@ -83,7 +83,7 @@ export function playScene(id: string): Promise<VnResult> {
       const c = characters.find((x) => x.id === who)!
       if (!el) {
         el = h('div', { class: 'vn-actor gone' })
-        el.style.left = vn.positions[c.slot] + '%'
+        el.style.left = vn.positions.center + '%'
         cast.append(el)
         actors.set(who, el)
         expr ??= 'neutral'
@@ -122,12 +122,18 @@ export function playScene(id: string): Promise<VnResult> {
         else if (c.op === 'if') {
           if (!state.flags[c.flag]) pc = c.to
         } else if (c.op === 'char') {
+          // show places at once (no spot: center if not on screen), move and hide slide
+          const away = actors.get(c.who)?.classList.contains('gone') ?? true
           // coming back after a hide starts from the base picture again
-          const back = c.act === 'show' && actors.get(c.who)?.classList.contains('gone')
+          const back = c.act === 'show' && actors.has(c.who) && away
           const el = actor(c.who, c.expr ?? (back ? 'neutral' : undefined))
+          const pos = c.pos ?? (c.act === 'show' && away ? 'center' : undefined)
+          if (c.act === 'show' && pos) el.style.transition = 'none'
+          else void el.offsetWidth
+          if (pos) el.style.left = vn.positions[pos as keyof typeof vn.positions] + '%'
           void el.offsetWidth
+          el.style.transition = ''
           el.classList.toggle('fade', c.fade)
-          if (c.pos) el.style.left = vn.positions[c.pos as keyof typeof vn.positions] + '%'
           if (c.act !== 'move') el.classList.toggle('gone', c.act === 'hide')
         } else if (c.op === 'say') {
           if (c.who !== 'narrator' && (c.expr || actors.has(c.who))) actor(c.who, c.expr)
@@ -218,6 +224,7 @@ export function playScene(id: string): Promise<VnResult> {
       }
     })
     root.style.setProperty('--slide', vn.slideMs + 'ms')
+    root.style.setProperty('--fade', vn.fadeMs + 'ms')
     root.style.setProperty('--cg-fade', vn.cgFadeMs + 'ms')
     root.style.setProperty('--cg-box', String(vn.cgBoxAlpha))
     layers.push('vn')

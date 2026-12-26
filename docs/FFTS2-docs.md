@@ -283,3 +283,10 @@ Later: click-mobile/desktop.png, other items, helpers, map icons, CG, mole, fall
 - **Expressions:** `images/characters/<name>-<expr>.webp`, used with `Name [expr]:` or `show name [expr]`. Sticks until changed; resets on a new scene, `bg` change or re-show after `hide`; `[neutral]` or a missing file shows the base.
 - **Other:** loading bar after Start (file list built by `vite.config.ts`, restart dev after adding files), "Reduce shaking and flashing" setting, optional `sounds/open.wav`, mini-game card and pop-up ads keep their picture ratio, CG is contain.
 
+
+---
+
+## Tools and characters
+
+- `python3 tools/list-items.py` (or `helpers`): entries sorted by order.
+- Characters: `src/data/characters.ts`, one line each.

@@ -13,7 +13,7 @@ src/core/  audio.ts, bus.ts, content.ts, define.ts, game.ts, layers.ts, notifica
 src/data/  credits.ts
 src/data/achievements/  (12 files, one entry each): beat-evilmaau, beat-noyah, ending-evilmaau, ending-good, ending-true, first-tickle, foot-fanatic, owned-everything, perfect-phase, six-seven, tickle-legend, warming-up
 src/data/bosses/  (2 files, one entry each): evilmaau, noyah
-src/data/characters/  (14 files, one entry each): batter, bigron, dealer, evilmaau, facty, ibu, judge, maau, noyah, shaded, shrek, verity, yohan, zacharie
+src/data/characters/  (6 files, one entry each): evilmaau, facty, maau, noyah, shaded, yohan
 src/data/events/  (3 files, one entry each): act-two, defeat-noyah, free-facty
 src/data/helpers/  (5 files, one entry each): cardboard-facty, glove-crew, helper-hands, mothership-crew, roomba-pal
 src/data/items/  (19 files, one entry each): angry-roomba, ashley-bat, ashwagandha, autoclicker-usb, boop, brush, deaths-scythe, feather, grass, judge-paw, lightbulb, mothership-beam, none, purification, red-rose, six-seven, spaghetti-fork, yohan-scarf, zacharie-mask
@@ -131,7 +131,6 @@ export interface EventDef {
 export interface CharacterDef {
   id: string
   name: string
-  slot: 'left' | 'center' | 'right'
 }
 
 export const defineCharacter = (d: CharacterDef) => d
@@ -211,7 +210,6 @@ Files in `src/data/<folder>/*.ts` are auto-loaded by `core/content.ts` (`items`,
 - `const events = load<EventDef>(import.meta.glob('../data/events/*.ts', { eager: true }))`
 - `interface PlaceDef`
 - `const places = load<PlaceDef>(import.meta.glob('../data/places/*.ts', { eager: true }))`
-- `const characters = Object.values(`
 - `const itemById = (id: string) => items.find((i) => i.id === id)`
 - `const helperById = (id: string) => helpers.find((h) => h.id === id)`
 - `const modifierUpgrade = upgrades.find((u) => u.id === 'click-modifier')`
@@ -566,7 +564,7 @@ export const vn = {
   guardMs: 600, // taps are ignored until this long after the last tap on a new scene
   swapGuardMs: 150, // shorter guard when one scene follows another
   chainMs: 800, // a scene starting this soon after the last one counts as following it
-  positions: { offleft: -25, left: 25, midleft: 30, center: 50, midright: 70, right: 75, offright: 125 },
+  positions: { offleft: -50, left: 25, midleft: 30, center: 50, midright: 70, right: 75, offright: 150 },
 }
 ```
 

@@ -357,7 +357,7 @@ Plain text scripts (not JSON), one file per chapter or scene in `src/data/scenes
 
 ### Positions
 
-`offleft`, `left`, `midleft`, `center`, `midright`, `right`, `offright`. Each character has a default slot in its data file. A character stays where it last was and keeps its last expression, so most lines are only `Speaker: "text"`. On phones at most 3 characters are drawn at once; extras shrink or stack.
+`offleft`, `left`, `midleft`, `center`, `midright`, `right`, `offright`. `show` places a character at once (no spot: center if not on screen); `move` and `hide @spot` slide. A character stays where it last was and keeps its last expression, so most lines are only `Speaker: "text"`. On phones at most 3 characters are drawn at once; extras shrink or stack.
 
 ### Commands
 

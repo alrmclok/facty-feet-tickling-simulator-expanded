@@ -1,10 +1,18 @@
 music vn
-show noyah @right
-show facty @left
+bg home
+show shaded @right
+show facty @offright
+show noyah @left
+shaded: "Oh no i've been defeated I'm dead."
+move shaded @offright
+move facty @right
+show maau @offleft
 narrator: "Noyah takes back Facty and brings them to Maau,"
-hide noyah fadeout
-show maau @right fadein
-# NEW
+move noyah @offleft
+move maau @left
 facty: "Maau!"
+cg good-end
+maau: "hunny bunny!"
 narrator: "and they live back together without conflict nor trauma."
 narrator: "(good end)"
+end

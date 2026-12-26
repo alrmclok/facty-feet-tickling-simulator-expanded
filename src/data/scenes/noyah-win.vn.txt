@@ -1,16 +1,18 @@
 music vn
 show noyah @center
+show facty @offleft
 shake
-# NEW (Noyah survives)
-narrator: "Noyah hits the floor. Knocked out, not gone."
+narrator: "Noyah hits the floor and knocked out"
 flash
 hide noyah
 show yohan @center
-Yohan: "..why am I on the ground?"
-hide yohan fadeout
-show facty @center fadein
+yohan: "..ugh why am I on the ground?"
+yohan: "im sorry facty and maau gtg"
+move yohan @offright
+move facty @center
+facty: ". . ."
 narrator: "..leaving Facty still there with the player.."
 narrator: "Slowly, Facty started to develop a liking to this feet tickling thing,"
 facty: "..could I ever go back to not having someone tickle my feet...?"
-# NEW
 narrator: "(concerning. anyway, keep clicking)"
+end

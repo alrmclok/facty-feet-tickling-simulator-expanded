@@ -1,10 +1,46 @@
 music vn
+bg dungeon
 show facty @left
-# NEW (whole exchange, with a slightly wrong Maau pet phrase: swap in the real one)
-shaded: "Comfy there, honey-bun?"
-facty: "..who are you?"
-shaded: "Someone who wants you to stay a little longer."
-facty: "I'm scared, but I'm still me."
+narrator: "Facty is still stuck and very tired and their feet had enough."
+facty: "finally.. a break.."
+show shaded @right fadein
+shaded: "Comfy there, honey bun?"
+facty: "you again.. aren't your fingers tired yet?"
+shaded: "Not even a little."
+facty: "then what do you want from me"
+shaded: "I want you to stay a little longer."
+facty: "stay?? i was walking in the park and looking at clouds and you tackled me"
+shaded: "And you look so cute here."
+facty: "how many clicks do you even need"
+shaded: "Idk, a lot."
+facty: "that's not a number"
+shaded: "Don't you miss anyone?"
+facty: "..maau"
+shaded: "Ah, Maau."
+shaded: "And where is he now?"
+facty: "he'll come.. he always come and even if he's late and even if he trips on the way"
+shaded: "Are you sure? He seemed very busy with that chatbot."
+facty: "..how do you know that"
+shaded: ". . ."
+choice:
+option "Lucky guess":
+  shaded: "Lucky guess"
+option "From my ass":
+  shaded: "From my ass"
+choiceend
+# i hope choices works here
+facty: "okay..."
+facty: "my feet are tired and i'm not gonna like this ever"
+shaded: "For now."
 shake
-show noyah @right fadein
-narrator: "And Noyah sets out -- immediately cornering the player in a battlefield to a fight."
+narrator: "BOOM"
+show noyah @offleft
+facty: "what was that??"
+shaded: "Tch, so early."
+move shaded @offright
+move noyah @right
+facty: "..yohan?"
+noyah: "yohan is not here."
+narrator: "And Noyah sets out and immediately corners the player in a battlefield and it's time to fight."
+shaded: "Fuck off, my screen time getting cut."
+end

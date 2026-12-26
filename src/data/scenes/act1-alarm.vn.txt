@@ -1,19 +1,55 @@
 music vn
 fadeBlack on
+bg maau-room
 sfx beep
-narrator: "The player had bought the lightbulb to help tickle Facty..."
+narrator: "The player had bought the lightbulb to help tickle facty..."
 narrator: "but how foolish of the player to do so.."
 narrator: "because that immediately sends an ultrasonic alarm to Maau's mind."
 shake
-narrator: "He immediately went to Yohan."
 fadeBlack off
-show yohan @right
-show maau @left
-Maau: "They're in trouble."
-# NEW
-Yohan: "..Who is?"
-narrator: "With one command, Maau hit the button(?)"
+show maau @center
+maau: "ouch what is this feeling..."
+maau: "my head is kinda tingling i need to fix my sleep schedule."
+sfx beep
+maau: "ouch- wait is this..."
+maau: ". . ."
+maau: "OH MY GOD"
+hide maau @offright
+fadeBlack on
+narrator: "In that span of time idk Maau is running away in panic to call..."
+show yohan @center
+show maau @offleft
+bg yohan-house
+fadeBlack off
+yohan: "La la la I love this christmas I hope nothing goes wrong."
+maau: "YOHAN!"
+move yohan @right
+move maau @left
+maau: "FACTY FACTY THEY GET KIDNAPPED"
+yohan: "ok"
+maau: "fuck you"
+narrator: "i mean"
+yohan: "Chill a bit man we'll think the way first."
+maau: "how i can be chill they are my cute hunny bunny they they got kidnapped i couldn't think anything good."
+yohan: "ok ok who took them"
+maau: "THE PLAYER"
+yohan: "which player"
+maau: "the one that tickling their feet RIGHT NOW"
+yohan: "oh.. thats bad"
+maau: "THATS BAD?? they were just walking in the park looking at the iridescent cloud and now this"
+yohan: "where were you"
+maau: ". . ."
+maau: "talking to an ai chatbot.."
+yohan: "bro"
+maau: "i swear it was only for a second- i swear on my mama"
+yohan: "ok so whats the plan"
+shake
+maau: "i have a button.."
+yohan: "why are you looking at me like that"
+maau: "no reason man"
+yohan: "maau what does the button do"
 flash
-hide yohan
-show noyah @right
-narrator: "that turned Yohan into Noyah, the evil one.."
+maau: "im sorry yohan.. but they're in trouble."
+fadeBlack on
+yohan: "WAIT-"
+end

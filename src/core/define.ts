@@ -53,7 +53,6 @@ export interface EventDef {
 export interface CharacterDef {
   id: string
   name: string
-  slot: 'left' | 'center' | 'right'
 }
 
 export const defineCharacter = (d: CharacterDef) => d
